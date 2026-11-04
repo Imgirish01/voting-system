@@ -13,7 +13,7 @@ const INITIAL_DATA = {
   users: [
     {
       id: 1,
-      full_name: 'Prof. S. K. Sharma (Chief Election Officer)',
+      full_name: 'Dr. Veerendra Dakulgi (Chief Election Officer)',
       email: 'admin@college.edu',
       role: 'ADMIN',
       college_registration_number: 'ADMIN-OFFICIAL-01',
@@ -148,6 +148,10 @@ function getStore() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_DATA));
       return JSON.parse(JSON.stringify(INITIAL_DATA));
     }
+    const adminUser = parsed.users.find(u => u.role === 'ADMIN');
+    if (adminUser) {
+      adminUser.full_name = 'Dr. Veerendra Dakulgi (Chief Election Officer)';
+    }
     return parsed;
   } catch (e) {
     return JSON.parse(JSON.stringify(INITIAL_DATA));
@@ -165,7 +169,13 @@ function saveStore(data) {
 export function getCurrentUser() {
   try {
     const raw = localStorage.getItem(AUTH_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const u = JSON.parse(raw);
+      if (u && u.role === 'ADMIN') {
+        u.full_name = 'Dr. Veerendra Dakulgi (Chief Election Officer)';
+      }
+      return u;
+    }
     const store = getStore();
     return store.users[0]; // Default to Admin
   } catch (e) {

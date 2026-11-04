@@ -20,7 +20,7 @@ ON DUPLICATE KEY UPDATE name=VALUES(name);
 -- Candidates: Candidate@123
 -- Standard bcrypt hashes ($2a$10$...) will be updated/synchronized by the server seed initializer.
 INSERT INTO users (id, full_name, email, password_hash, role, college_registration_number, department_id, course, academic_year, account_status) VALUES
-(1, 'Prof. S. K. Sharma (Chief Election Officer)', 'admin@college.edu', '$2a$10$X0e/O1j0ZeqKvh9q6qH5j.vRzSkgY4a2C1p8sT7vU6wY9zO3q1wZa', 'ADMIN', 'ADMIN-OFFICIAL-01', 1, 'Faculty Administration', '2026-27', 'APPROVED'),
+(1, 'Dr. Veerendra Dakulgi (Chief Election Officer)', 'admin@college.edu', '$2a$10$X0e/O1j0ZeqKvh9q6qH5j.vRzSkgY4a2C1p8sT7vU6wY9zO3q1wZa', 'ADMIN', 'ADMIN-OFFICIAL-01', 1, 'Faculty Administration', '2026-27', 'APPROVED'),
 (2, 'Aarav Sharma', 'aarav.sharma@college.edu', '$2a$10$X0e/O1j0ZeqKvh9q6qH5j.vRzSkgY4a2C1p8sT7vU6wY9zO3q1wZa', 'VOTER', '2023CSE0101', 1, 'B.Tech CSE', '3rd Year', 'APPROVED'),
 (3, 'Diya Patel', 'diya.patel@college.edu', '$2a$10$X0e/O1j0ZeqKvh9q6qH5j.vRzSkgY4a2C1p8sT7vU6wY9zO3q1wZa', 'VOTER', '2023ECE0204', 2, 'B.Tech ECE', '3rd Year', 'APPROVED'),
 (4, 'Rohan Gupta', 'rohan.gupta@college.edu', '$2a$10$X0e/O1j0ZeqKvh9q6qH5j.vRzSkgY4a2C1p8sT7vU6wY9zO3q1wZa', 'VOTER', '2024ME0305', 3, 'B.Tech ME', '2nd Year', 'PENDING'),

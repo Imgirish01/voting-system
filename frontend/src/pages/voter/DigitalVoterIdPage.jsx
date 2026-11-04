@@ -151,7 +151,7 @@ const DigitalVoterIdPage = () => {
                 </div>
                 <div className="text-right">
                   <span className="text-[9px] text-slate-400 block">CHIEF ELECTION OFFICER</span>
-                  <span className="text-[10px] font-serif italic text-blue-900 font-bold">Prof. S. K. Sharma</span>
+                  <span className="text-[10px] font-serif italic text-blue-900 font-bold">Dr. Veerendra Dakulgi</span>
                 </div>
               </div>
             </div>

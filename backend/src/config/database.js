@@ -62,7 +62,7 @@ const getDefaultSeedData = () => {
     users: [
       {
         id: 1,
-        full_name: 'Prof. S. K. Sharma (Chief Election Officer)',
+        full_name: 'Dr. Veerendra Dakulgi (Chief Election Officer)',
         email: 'admin@college.edu',
         password_hash: adminPasswordHash,
         role: 'ADMIN',
