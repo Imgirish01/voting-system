@@ -13,7 +13,7 @@ const INITIAL_DATA = {
   users: [
     {
       id: 1,
-      full_name: 'Prof. S. K. Sharma (Chief Election Officer)',
+      full_name: 'DR VEERENDRA DAKULGI (Chief Election Officer)',
       email: 'admin@college.edu',
       role: 'ADMIN',
       college_registration_number: 'ADMIN-OFFICIAL-01',
@@ -163,7 +163,7 @@ export function setCurrentUser(user) {
     } else {
       localStorage.removeItem(AUTH_KEY);
     }
-  } catch (e) {}
+  } catch (e) { }
 }
 
 export function handleFallbackRequest(config) {
@@ -179,7 +179,7 @@ export function handleFallbackRequest(config) {
   if (url === '/auth/register' || url.endsWith('/register')) {
     const existing = store.users.find(
       u => (u.email && u.email.toLowerCase() === (data.email || '').toLowerCase()) ||
-           (u.college_registration_number && u.college_registration_number === (data.college_registration_number || ''))
+        (u.college_registration_number && u.college_registration_number === (data.college_registration_number || ''))
     );
     if (existing) {
       setCurrentUser(existing);
@@ -233,7 +233,7 @@ export function handleFallbackRequest(config) {
   // 2. Auth Login (Super resilient: handles admin, voter, candidate or custom user)
   if (url === '/auth/login' || url.endsWith('/login')) {
     const inputEmail = (data.email || '').trim().toLowerCase();
-    
+
     // Find matching user or role fallback
     let matchedUser = store.users.find(u => u.email.toLowerCase() === inputEmail);
 

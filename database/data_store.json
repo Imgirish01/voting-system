@@ -182,7 +182,7 @@
       "department_id": 1,
       "course": "B.Tech",
       "academic_year": "3rd Year",
-      "account_status": "PENDING",
+      "account_status": "APPROVED",
       "avatar_url": null,
       "created_at": "2026-10-29T04:15:02.780Z"
     }
@@ -265,13 +265,13 @@
     {
       "id": 7,
       "user_id": 11,
-      "application_status": "PENDING",
+      "application_status": "APPROVED",
       "college_id_card_url": null,
       "student_id_number": "EG20224",
       "id_proof_type": "College Identity Card",
       "submitted_at": "2026-10-29T04:15:02.796Z",
-      "reviewed_by": null,
-      "reviewed_at": null,
+      "reviewed_by": 1,
+      "reviewed_at": "2026-10-29T05:22:30.759Z",
       "rejection_reason": null,
       "remarks": "Submitted with online elector registration (Form 6-C)."
     }
@@ -376,6 +376,66 @@
       "results_published_by": null,
       "created_by": 1,
       "created_at": "2026-10-28T15:57:34.268Z"
+    },
+    {
+      "id": 6,
+      "title": "abduulah",
+      "description": "good communticomn kills",
+      "election_type": "General Secretary",
+      "academic_year": "2026-27",
+      "scope": "COLLEGE_WIDE",
+      "department_id": null,
+      "start_at": "2026-10-31T22:00:00.000Z",
+      "end_at": "2026-11-03T06:00:00.000Z",
+      "application_deadline": "2026-10-31T12:00:00.000Z",
+      "status": "APPLICATION_OPEN",
+      "eligibility_criteria": "Bona fide college students with minimum 75% attendance and no disciplinary arrears.",
+      "max_winners": 1,
+      "is_results_published": 0,
+      "results_published_at": null,
+      "results_published_by": null,
+      "created_by": 1,
+      "created_at": "2026-10-29T05:29:11.448Z"
+    },
+    {
+      "id": 7,
+      "title": "girish",
+      "description": "leadership ",
+      "election_type": "Sports Secretary",
+      "academic_year": "2026-27",
+      "scope": "COLLEGE_WIDE",
+      "department_id": null,
+      "start_at": "2026-10-31T22:00:00.000Z",
+      "end_at": "2026-11-03T06:00:00.000Z",
+      "application_deadline": "2026-10-31T12:00:00.000Z",
+      "status": "APPLICATION_OPEN",
+      "eligibility_criteria": "Bona fide college students with minimum 75% attendance and no disciplinary arrears.",
+      "max_winners": 1,
+      "is_results_published": 0,
+      "results_published_at": null,
+      "results_published_by": null,
+      "created_by": 1,
+      "created_at": "2026-10-29T05:33:14.084Z"
+    },
+    {
+      "id": 8,
+      "title": "gsnesh",
+      "description": "good leadership",
+      "election_type": "Class Representative",
+      "academic_year": "2026-27",
+      "scope": "DEPARTMENTAL",
+      "department_id": null,
+      "start_at": "2026-10-31T22:00:00.000Z",
+      "end_at": "2026-11-03T06:00:00.000Z",
+      "application_deadline": "2026-10-31T12:00:00.000Z",
+      "status": "APPLICATION_OPEN",
+      "eligibility_criteria": "Bona fide college students with minimum 75% attendance and no disciplinary arrears.",
+      "max_winners": 1,
+      "is_results_published": 0,
+      "results_published_at": null,
+      "results_published_by": null,
+      "created_by": 1,
+      "created_at": "2026-10-29T05:43:05.537Z"
     }
   ],
   "election_positions": [
@@ -422,6 +482,30 @@
     {
       "id": 6,
       "election_id": 5,
+      "position_name": "President",
+      "description": "Supreme representative for general student body in university senate.",
+      "winners_allowed": 1,
+      "tie_policy": "ADMIN_DECISION"
+    },
+    {
+      "id": 7,
+      "election_id": 6,
+      "position_name": "President",
+      "description": "Supreme representative for general student body in university senate.",
+      "winners_allowed": 1,
+      "tie_policy": "ADMIN_DECISION"
+    },
+    {
+      "id": 8,
+      "election_id": 7,
+      "position_name": "President",
+      "description": "Supreme representative for general student body in university senate.",
+      "winners_allowed": 1,
+      "tie_policy": "ADMIN_DECISION"
+    },
+    {
+      "id": 9,
+      "election_id": 8,
       "position_name": "President",
       "description": "Supreme representative for general student body in university senate.",
       "winners_allowed": 1,
@@ -499,6 +583,20 @@
       "position_id": 1,
       "user_id": 10,
       "voted_at": "2026-10-28T16:00:12.245Z"
+    },
+    {
+      "id": 4,
+      "election_id": 1,
+      "position_id": 1,
+      "user_id": 11,
+      "voted_at": "2026-10-29T05:22:46.865Z"
+    },
+    {
+      "id": 5,
+      "election_id": 1,
+      "position_id": 2,
+      "user_id": 11,
+      "voted_at": "2026-10-29T05:25:29.992Z"
     }
   ],
   "votes": [
@@ -525,6 +623,22 @@
       "candidate_application_id": 1,
       "voter_token": "3d021cb1da06d0b3e580eb0a05b9ad9835e659c16ea83756e77e07bc3957b4fe",
       "cast_at": "2026-10-28T16:00:12.276Z"
+    },
+    {
+      "id": 4,
+      "election_id": 1,
+      "position_id": 1,
+      "candidate_application_id": 1,
+      "voter_token": "4bdf34420ea06db6ba35bf04036c9ed4ffd9a23fb4bd1603d2d58baa7df8b620",
+      "cast_at": "2026-10-29T05:22:46.885Z"
+    },
+    {
+      "id": 5,
+      "election_id": 1,
+      "position_id": 2,
+      "candidate_application_id": 3,
+      "voter_token": "ffbcde3c20368e4cb132591a7a5cb8b3cac4a3a0c40a1f65c83c3566e1fb7eef",
+      "cast_at": "2026-10-29T05:25:30.015Z"
     }
   ],
   "election_results": [
@@ -19649,6 +19763,15 @@
       "notification_type": "STATUS_CHANGE",
       "read_at": null,
       "created_at": "2026-10-29T04:15:02.813Z"
+    },
+    {
+      "id": 2123,
+      "user_id": 11,
+      "title": "Elector Verification Approved (Form 6-C)",
+      "message": "Congratulations! Your College Elector Verification has been APPROVED by the Chief Election Officer. You are now officially eligible to vote in active elections.",
+      "notification_type": "STATUS_CHANGE",
+      "read_at": null,
+      "created_at": "2026-10-29T05:22:30.848Z"
     }
   ],
   "audit_logs": [
@@ -26899,6 +27022,526 @@
       "details": "New VOTER registered: sharandeep (EG20224)",
       "ip_address": "127.0.0.1",
       "created_at": "2026-10-29T04:15:02.827Z"
+    },
+    {
+      "id": 726,
+      "actor_user_id": 1,
+      "action": "VOTER_APP_APPROVED",
+      "entity_type": "VOTER_APPLICATIONS",
+      "entity_id": 7,
+      "details": "Voter application for user ID 11 set to APPROVED. ",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-29T05:22:30.827Z"
+    },
+    {
+      "id": 727,
+      "actor_user_id": 11,
+      "action": "BALLOT_CAST",
+      "entity_type": "ELECTIONS",
+      "entity_id": 1,
+      "details": "Ballot cast for position ID 1 under secret token protocol.",
+      "ip_address": "::1",
+      "created_at": "2026-10-29T05:22:46.904Z"
+    },
+    {
+      "id": 728,
+      "actor_user_id": 11,
+      "action": "BALLOT_CAST",
+      "entity_type": "ELECTIONS",
+      "entity_id": 1,
+      "details": "Ballot cast for position ID 2 under secret token protocol.",
+      "ip_address": "::1",
+      "created_at": "2026-10-29T05:25:30.040Z"
+    },
+    {
+      "id": 729,
+      "actor_user_id": 1,
+      "action": "ELECTION_CREATED",
+      "entity_type": "ELECTIONS",
+      "entity_id": 6,
+      "details": "Election created: \"abduulah\" (General Secretary)",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-29T05:29:11.495Z"
+    },
+    {
+      "id": 730,
+      "actor_user_id": 1,
+      "action": "ELECTION_CREATED",
+      "entity_type": "ELECTIONS",
+      "entity_id": 7,
+      "details": "Election created: \"girish\" (Sports Secretary)",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-29T05:33:14.135Z"
+    },
+    {
+      "id": 731,
+      "actor_user_id": 1,
+      "action": "ELECTION_CREATED",
+      "entity_type": "ELECTIONS",
+      "entity_id": 8,
+      "details": "Election created: \"gsnesh\" (Class Representative)",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-29T05:43:05.588Z"
+    },
+    {
+      "id": 732,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 2,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-29T18:23:16.592Z"
+    },
+    {
+      "id": 733,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 2,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:12:15.281Z"
+    },
+    {
+      "id": 734,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 4,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:12:15.654Z"
+    },
+    {
+      "id": 735,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 5,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:12:15.742Z"
+    },
+    {
+      "id": 736,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 2,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:12:44.854Z"
+    },
+    {
+      "id": 737,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 4,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:12:44.878Z"
+    },
+    {
+      "id": 738,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 5,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:12:44.908Z"
+    },
+    {
+      "id": 739,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 2,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:13:14.852Z"
+    },
+    {
+      "id": 740,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 4,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:13:14.874Z"
+    },
+    {
+      "id": 741,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 5,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:13:14.893Z"
+    },
+    {
+      "id": 742,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 2,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:13:44.852Z"
+    },
+    {
+      "id": 743,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 4,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:13:44.903Z"
+    },
+    {
+      "id": 744,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 5,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:13:44.949Z"
+    },
+    {
+      "id": 745,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 2,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:14:14.910Z"
+    },
+    {
+      "id": 746,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 4,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:14:15.044Z"
+    },
+    {
+      "id": 747,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 5,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:14:15.110Z"
+    },
+    {
+      "id": 748,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 2,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:14:44.917Z"
+    },
+    {
+      "id": 749,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 4,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:14:44.965Z"
+    },
+    {
+      "id": 750,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 5,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:14:45.014Z"
+    },
+    {
+      "id": 751,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 2,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:15:14.940Z"
+    },
+    {
+      "id": 752,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 4,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:15:14.991Z"
+    },
+    {
+      "id": 753,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 5,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:15:15.040Z"
+    },
+    {
+      "id": 754,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 2,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:15:44.932Z"
+    },
+    {
+      "id": 755,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 4,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:15:45.390Z"
+    },
+    {
+      "id": 756,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 5,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:15:45.617Z"
+    },
+    {
+      "id": 757,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 2,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:16:14.982Z"
+    },
+    {
+      "id": 758,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 4,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:16:15.124Z"
+    },
+    {
+      "id": 759,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 5,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:16:15.292Z"
+    },
+    {
+      "id": 760,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 2,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:16:45.499Z"
+    },
+    {
+      "id": 761,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 4,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:16:45.998Z"
+    },
+    {
+      "id": 762,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 5,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:16:48.290Z"
+    },
+    {
+      "id": 763,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 2,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:17:14.986Z"
+    },
+    {
+      "id": 764,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 4,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:17:15.314Z"
+    },
+    {
+      "id": 765,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 5,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:17:15.651Z"
+    },
+    {
+      "id": 766,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 2,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:17:45.757Z"
+    },
+    {
+      "id": 767,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 4,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:17:46.385Z"
+    },
+    {
+      "id": 768,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 5,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:17:47.004Z"
+    },
+    {
+      "id": 769,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 2,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:18:15.035Z"
+    },
+    {
+      "id": 770,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 4,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:18:15.106Z"
+    },
+    {
+      "id": 771,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 5,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:18:15.184Z"
+    },
+    {
+      "id": 772,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 2,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:18:45.018Z"
+    },
+    {
+      "id": 773,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 4,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:18:45.065Z"
+    },
+    {
+      "id": 774,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 5,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:18:45.114Z"
+    },
+    {
+      "id": 775,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 2,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:19:15.037Z"
+    },
+    {
+      "id": 776,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 4,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:19:15.158Z"
+    },
+    {
+      "id": 777,
+      "actor_user_id": null,
+      "action": "ELECTIONS",
+      "entity_type": 5,
+      "entity_id": null,
+      "details": "undefined",
+      "ip_address": "127.0.0.1",
+      "created_at": "2026-10-30T12:19:15.200Z"
     }
   ]
 }
