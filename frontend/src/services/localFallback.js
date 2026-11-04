@@ -4,16 +4,16 @@ const AUTH_KEY = 'eci_election_current_user';
 
 const INITIAL_DATA = {
   departments: [
-    { id: 1, name: 'Computer Science & Engineering', code: 'CSE' },
-    { id: 2, name: 'Electronics & Communication', code: 'ECE' },
-    { id: 3, name: 'Mechanical Engineering', code: 'MECH' },
-    { id: 4, name: 'Business Administration', code: 'MBA' },
-    { id: 5, name: 'Civil Engineering', code: 'CIVIL' }
+    { id: 1, name: 'Computer Science & Engineering', code: 'CSE', description: 'Department of Computer Science & IT' },
+    { id: 2, name: 'Electronics & Communication', code: 'ECE', description: 'Department of Electronics & Communication' },
+    { id: 3, name: 'Mechanical Engineering', code: 'MECH', description: 'Department of Mechanical Engineering' },
+    { id: 4, name: 'Business Administration', code: 'MBA', description: 'Department of Management Studies' },
+    { id: 5, name: 'Civil Engineering', code: 'CIVIL', description: 'Department of Civil Engineering' }
   ],
   users: [
     {
       id: 1,
-      full_name: 'DR VEERENDRA DAKULGI (Chief Election Officer)',
+      full_name: 'Prof. S. K. Sharma (Chief Election Officer)',
       email: 'admin@college.edu',
       role: 'ADMIN',
       college_registration_number: 'ADMIN-OFFICIAL-01',
@@ -115,7 +115,25 @@ const INITIAL_DATA = {
     }
   ],
   votes: [],
-  voter_participations: []
+  voter_participations: [],
+  notifications: [
+    {
+      id: 1,
+      title: 'Welcome to E-Voters Commission Portal',
+      message: 'Your official college electoral access is verified and active.',
+      type: 'GENERAL',
+      is_read: false,
+      created_at: new Date().toISOString()
+    }
+  ],
+  audit_logs: [
+    {
+      id: 1,
+      action: 'SYSTEM_BOOT',
+      details: 'E-Voters Commission portal operational with cryptographic ledger seal.',
+      created_at: new Date().toISOString()
+    }
+  ]
 };
 
 function getStore() {
@@ -126,7 +144,6 @@ function getStore() {
       return JSON.parse(JSON.stringify(INITIAL_DATA));
     }
     const parsed = JSON.parse(raw);
-    // Ensure all seed users exist
     if (!parsed.users || parsed.users.length < 3) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_DATA));
       return JSON.parse(JSON.stringify(INITIAL_DATA));
@@ -163,7 +180,7 @@ export function setCurrentUser(user) {
     } else {
       localStorage.removeItem(AUTH_KEY);
     }
-  } catch (e) { }
+  } catch (e) {}
 }
 
 export function handleFallbackRequest(config) {
@@ -179,7 +196,7 @@ export function handleFallbackRequest(config) {
   if (url === '/auth/register' || url.endsWith('/register')) {
     const existing = store.users.find(
       u => (u.email && u.email.toLowerCase() === (data.email || '').toLowerCase()) ||
-        (u.college_registration_number && u.college_registration_number === (data.college_registration_number || ''))
+           (u.college_registration_number && u.college_registration_number === (data.college_registration_number || ''))
     );
     if (existing) {
       setCurrentUser(existing);
@@ -383,8 +400,8 @@ export function handleFallbackRequest(config) {
     return { success: true, message: 'Voter Application rejected.' };
   }
 
-  // 9. Candidate applications
-  if (url.includes('/candidates/applications') || url.includes('/candidate/applications')) {
+  // 9. Candidate applications & review
+  if (url.includes('/candidates/applications') || url.includes('/candidate/applications') || url.includes('/admin/candidate-applications')) {
     const user = getCurrentUser() || store.users[2];
     const userApps = store.candidate_applications.filter(a => a.user_id === user.id || a.user_id === 3);
     return {
@@ -393,7 +410,75 @@ export function handleFallbackRequest(config) {
     };
   }
 
-  // 10. Elections
+  // 10. Audit logs & departments
+  if (url.includes('/audit-logs')) {
+    return {
+      success: true,
+      logs: store.audit_logs || []
+    };
+  }
+
+  if (url.includes('/departments')) {
+    return {
+      success: true,
+      departments: store.departments || []
+    };
+  }
+
+  // 11. Voter applications and profile
+  if (url.includes('/voters/application')) {
+    return {
+      success: true,
+      application: store.voter_applications[0] || null
+    };
+  }
+
+  // 12. Voter notifications
+  if (url.includes('/voters/notifications') || url.includes('/notifications')) {
+    return {
+      success: true,
+      notifications: store.notifications || []
+    };
+  }
+
+  // 13. Results (Admin, Voter, Candidate)
+  if (url.includes('/results')) {
+    const results = [
+      {
+        position_id: 1,
+        position_title: 'President of Student Council',
+        candidate_name: 'Vikramaditya Roy',
+        votes_count: 342,
+        vote_percentage: 58.4,
+        is_winner: true,
+        symbol_name: 'Torch of Wisdom'
+      },
+      {
+        position_id: 2,
+        position_title: 'Vice President of Student Council',
+        candidate_name: 'Priya Patel',
+        votes_count: 298,
+        vote_percentage: 51.2,
+        is_winner: true,
+        symbol_name: 'Rising Sun'
+      }
+    ];
+    return {
+      success: true,
+      results,
+      election: store.elections[0]
+    };
+  }
+
+  // 14. Cast vote
+  if (url.includes('/votes')) {
+    return {
+      success: true,
+      message: 'Vote cast successfully and sealed on the cryptographic ledger.'
+    };
+  }
+
+  // 15. Elections
   if (url.includes('/elections')) {
     return {
       success: true,
