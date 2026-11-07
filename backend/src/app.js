@@ -40,7 +40,7 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.get(['/api/health', '/health'], (req, res) => {
   res.json({
     status: 'ONLINE',
-    service: 'E-Voters Commission API Portal',
+    service: 'E-Voters API Portal',
     timestamp: new Date().toISOString(),
   });
 });

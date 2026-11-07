@@ -43,7 +43,7 @@ const TopRibbon = () => {
         <div className="flex items-center space-x-3">
           <span className="inline-flex items-center font-semibold text-amber-400">
             <ShieldCheck className="w-3.5 h-3.5 mr-1" />
-            ई-वोटर्स आयोग | E-VOTERS COMMISSION
+            ई-वोटर्स | E-VOTERS
           </span>
           <span className="hidden md:inline text-slate-400">|</span>
           <span className="hidden md:inline text-slate-300">

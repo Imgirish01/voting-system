@@ -77,7 +77,7 @@ const INITIAL_DATA = {
     {
       id: 1,
       title: 'Annual Student General Council Election 2026-27',
-      description: 'Official Statutory Election under E-Voters Commission for President, Vice-President, and General Secretary.',
+      description: 'Official Statutory Election under E-Voters for President, Vice-President, and General Secretary.',
       status: 'ACTIVE',
       start_time: '2026-10-01T00:00:00.000Z',
       end_time: '2026-11-30T23:59:59.000Z',
@@ -119,7 +119,7 @@ const INITIAL_DATA = {
   notifications: [
     {
       id: 1,
-      title: 'Welcome to E-Voters Commission Portal',
+      title: 'Welcome to E-Voters Portal',
       message: 'Your official college electoral access is verified and active.',
       type: 'GENERAL',
       is_read: false,
@@ -130,7 +130,7 @@ const INITIAL_DATA = {
     {
       id: 1,
       action: 'SYSTEM_BOOT',
-      details: 'E-Voters Commission portal operational with cryptographic ledger seal.',
+      details: 'E-Voters portal operational with cryptographic ledger seal.',
       created_at: new Date().toISOString()
     }
   ]

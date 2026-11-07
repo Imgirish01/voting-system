@@ -17,7 +17,7 @@ const Footer = () => {
                 EVC
               </div>
               <h3 className="text-sm font-bold text-white uppercase tracking-wider">
-                E-VOTERS COMMISSION
+                E-VOTERS
               </h3>
             </div>
             <p className="text-slate-400 leading-relaxed">
@@ -106,7 +106,7 @@ const Footer = () => {
 
         {/* Bottom Copyright and Security Stamp */}
         <div className="mt-8 pt-4 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between text-slate-500 text-[11px] gap-2">
-          <p>© 2026 E-Voters Commission. All Rights Reserved. Built with Statutory Design Standards.</p>
+          <p>© 2026 E-Voters. All Rights Reserved. Built with Statutory Design Standards.</p>
           <div className="flex items-center space-x-3 text-slate-400">
             <span>256-Bit SSL Encrypted</span>
             <span>•</span>

@@ -84,14 +84,14 @@ const Navbar = () => {
           <div className="flex flex-col">
             <div className="flex items-center space-x-2">
               <span className="text-xs sm:text-sm font-semibold tracking-wider text-amber-400 uppercase">
-                ई-वोटर्स आयोग
+                ई-वोटर्स
               </span>
               <span className="bg-amber-500/20 text-amber-300 text-[10px] font-bold px-1.5 py-0.5 rounded border border-amber-400/40">
                 E-VOTERS
               </span>
             </div>
             <h1 className="text-base sm:text-xl font-bold tracking-tight text-white flex items-center">
-              E-VOTERS COMMISSION
+              E-VOTERS
             </h1>
             <p className="text-[10px] sm:text-[11px] text-slate-300 font-medium">
               A Blockchain-Based Framework for Transparent and Tamper-Proof Online Elections
@@ -116,7 +116,7 @@ const Navbar = () => {
               isActive('/about') ? 'bg-amber-500 text-slate-900 font-bold' : 'text-slate-200 hover:bg-slate-800'
             }`}
           >
-            About Commission
+            About E-Voters
           </Link>
 
           <Link

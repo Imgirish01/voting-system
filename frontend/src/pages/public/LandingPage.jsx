@@ -53,7 +53,7 @@ const LandingPage = () => {
           <div className="relative z-10 max-w-3xl space-y-4">
             <div className="inline-flex items-center space-x-2 bg-amber-500/20 text-amber-300 px-3 py-1 rounded-full text-xs font-bold border border-amber-400/30">
               <Shield className="w-3.5 h-3.5" />
-              <span>OFFICIAL E-VOTERS COMMISSION • 2026-27</span>
+              <span>OFFICIAL E-VOTERS • 2026-27</span>
             </div>
 
             <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">

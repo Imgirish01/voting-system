@@ -69,10 +69,10 @@ const DigitalVoterIdPage = () => {
               </div>
               <div>
                 <p className="text-[11px] font-bold text-amber-400 uppercase tracking-widest">
-                  ई-वोटर्स आयोग
+                  ई-वोटर्स
                 </p>
                 <h3 className="text-sm sm:text-base font-extrabold tracking-tight">
-                  E-VOTERS COMMISSION
+                  E-VOTERS
                 </h3>
               </div>
             </div>
