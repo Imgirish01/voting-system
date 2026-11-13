@@ -64,10 +64,12 @@ const EVMUnit = ({
       // Play authentic EVM Beeper Tone
       playEVMBeeper();
 
-      // Show VVPAT animation slip
+      // Show authentic VVPAT paper slip in viewing window
       setVvpatSlip({
-        symbolName: selectedCandidate.symbol_name || 'Torch',
+        candidateName: selectedCandidate.candidate_name,
+        symbolName: selectedCandidate.symbol_name || 'Torch of Wisdom',
         positionName: position.position_name,
+        ballotNumber: selectedCandidate.ballot_number || 1,
         timestamp: new Date().toLocaleTimeString(),
         biometricHash: customBioData?.biometricHash || 'ECI-BIO-VERIFIED',
       });
@@ -334,6 +336,110 @@ const EVMUnit = ({
         defaultRole="VOTER"
         purpose="VOTE_VERIFY"
       />
+
+      {/* VVPAT (Voter Verifiable Paper Audit Trail) Physical Slip Simulation Unit */}
+      {vvpatSlip && (
+        <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
+          <div className="bg-slate-900 rounded-3xl max-w-md w-full shadow-2xl border-4 border-amber-500 overflow-hidden text-white relative">
+            <div className="eci-tricolor-bar w-full"></div>
+
+            {/* VVPAT Top Housing */}
+            <div className="p-4 bg-[#05182d] border-b border-amber-500/40 flex items-center justify-between">
+              <div className="flex items-center space-x-2.5">
+                <div className="w-8 h-8 rounded-lg bg-amber-500 text-slate-950 font-black flex items-center justify-center text-xs shadow">
+                  VVPAT
+                </div>
+                <div>
+                  <h4 className="text-xs font-black uppercase text-amber-400 tracking-wider">
+                    VOTER VERIFIABLE PAPER AUDIT TRAIL • VTR-01
+                  </h4>
+                  <p className="text-[10px] text-slate-400">
+                    Statutory Slip Visual Verification Window
+                  </p>
+                </div>
+              </div>
+              <span className="text-[10px] bg-red-600 text-white font-bold px-2 py-0.5 rounded animate-pulse">
+                LAMP LIT
+              </span>
+            </div>
+
+            {/* VVPAT Smoked Glass Window with Illuminated Paper Slip */}
+            <div className="p-6 bg-slate-950 flex flex-col items-center justify-center">
+              <div className="w-full max-w-xs bg-amber-50 rounded-xl p-5 text-slate-900 border-2 border-slate-300 shadow-2xl relative overflow-hidden animate-in slide-in-from-top-4 duration-500">
+                {/* Serrated Cut Edge at Top */}
+                <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-slate-400 via-slate-200 to-slate-400 border-b border-dashed border-slate-400"></div>
+
+                <div className="border-b-2 border-dashed border-slate-300 pb-2 text-center pt-1">
+                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-700">
+                    E-VOTERS • STATUTORY BALLOT SLIP
+                  </p>
+                  <p className="text-[9px] text-slate-500 font-mono">
+                    General Student Council Election 2026-27
+                  </p>
+                </div>
+
+                <div className="py-4 space-y-3">
+                  <div className="flex items-center justify-between bg-white p-2.5 rounded-lg border border-slate-200">
+                    <div className="min-w-0 pr-2">
+                      <span className="text-[10px] font-bold text-slate-400 uppercase block">Candidate Name</span>
+                      <h3 className="text-base font-black text-slate-900 leading-tight truncate">
+                        {vvpatSlip.candidateName}
+                      </h3>
+                      <p className="text-[11px] text-blue-900 font-bold mt-0.5">
+                        {vvpatSlip.positionName}
+                      </p>
+                    </div>
+
+                    <div className="text-center p-2 rounded-lg bg-amber-100 border border-amber-300 flex flex-col items-center flex-shrink-0">
+                      <Award className="w-7 h-7 text-amber-700" />
+                      <span className="text-[9px] font-extrabold uppercase mt-1 text-slate-800">
+                        {vvpatSlip.symbolName}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="text-[10px] font-mono text-slate-600 space-y-1 bg-slate-100 p-2.5 rounded-lg border border-slate-200">
+                    <div className="flex justify-between">
+                      <span>SLIP NO:</span>
+                      <strong className="text-slate-900 font-bold">#0{vvpatSlip.ballotNumber || 1}</strong>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>SEALED TIME:</span>
+                      <strong>{vvpatSlip.timestamp}</strong>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>BIOMETRIC:</span>
+                      <strong className="text-emerald-700 font-bold">VERIFIED & MATCHED</strong>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Slip Cut Notice */}
+                <div className="pt-2 text-center border-t border-dashed border-slate-300">
+                  <p className="text-[9px] font-bold text-emerald-800 uppercase flex items-center justify-center space-x-1">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 inline" />
+                    <span>SLIP CUT & DROPPED INTO SEALED BOX</span>
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* VVPAT Footer */}
+            <div className="p-4 bg-[#05182d] border-t border-slate-800 flex items-center justify-between">
+              <span className="text-[10px] text-slate-400 font-mono">
+                Statutory Rule 49M: Verified
+              </span>
+              <button
+                type="button"
+                onClick={() => setVvpatSlip(null)}
+                className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-lg text-xs shadow-md transition-all active:scale-95 cursor-pointer"
+              >
+                Acknowledge & View Receipt ➔
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

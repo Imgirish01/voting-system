@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Phone, ShieldCheck, Globe, Volume2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Phone, ShieldCheck, Globe, Volume2, Vote } from 'lucide-react';
 
 const TopRibbon = () => {
   const [fontSizeLevel, setFontSizeLevel] = useState(0); // -1, 0, 1
@@ -52,7 +53,15 @@ const TopRibbon = () => {
         </div>
 
         {/* Right Side: Accessibility & Helpline */}
-        <div className="flex items-center space-x-4">
+        <div className="flex items-center space-x-3 sm:space-x-4">
+          <Link
+            to="/voter/elections/1"
+            className="inline-flex items-center space-x-1.5 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 px-2.5 py-0.5 rounded border border-emerald-400/40 text-[11px] font-bold transition-colors"
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping inline-block"></span>
+            <span>POLL ACTIVE • VOTE NOW ➔</span>
+          </Link>
+
           <div className="hidden lg:flex items-center text-slate-300 space-x-1">
             <Phone className="w-3.5 h-3.5 text-amber-400" />
             <span>Voter Helpline: <strong className="text-white">1800-CAMPUS-VOTE</strong> (Toll Free)</span>

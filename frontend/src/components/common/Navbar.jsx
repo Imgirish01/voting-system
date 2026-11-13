@@ -61,6 +61,27 @@ const Navbar = () => {
     }
   };
 
+  // Direct 1-Click Voting Handler: Instantly opens EVM Ballot Booth for ANY user
+  const handleCastVoteClick = async () => {
+    setMobileMenuOpen(false);
+    setUserDropdownOpen(false);
+
+    if (user && user.role === 'VOTER' && user.account_status === 'APPROVED') {
+      navigate('/voter/elections/1');
+      return;
+    }
+
+    setSwitching(true);
+    try {
+      await switchToRole('VOTER');
+      navigate('/voter/elections/1');
+    } catch (err) {
+      navigate('/voter/elections/1');
+    } finally {
+      setSwitching(false);
+    }
+  };
+
   const getDashboardLink = () => {
     if (!user) return '/login';
     if (user.role === 'ADMIN') return '/admin/dashboard';
@@ -138,6 +159,22 @@ const Navbar = () => {
             <HelpCircle className="w-4 h-4 text-sky-400" />
             <span>Voter FAQ</span>
           </Link>
+
+          {/* Direct Statutory Voting Button */}
+          <button
+            type="button"
+            onClick={handleCastVoteClick}
+            disabled={switching}
+            className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-lg text-xs font-black bg-gradient-to-r from-emerald-500 via-emerald-400 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 shadow-md shadow-emerald-500/30 active:scale-95 transition-all cursor-pointer ring-2 ring-emerald-300/40"
+            title="Cast Real Ballot in Electronic Voting Machine (EVM)"
+          >
+            <span className="relative flex h-2.5 w-2.5">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-slate-900 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-slate-950"></span>
+            </span>
+            <Vote className="w-4 h-4 text-slate-950" />
+            <span className="tracking-wide uppercase">VOTE NOW (मतदान)</span>
+          </button>
 
           {/* Automatic 1-Click Role Switcher */}
           <div className="flex items-center space-x-1 bg-slate-900/90 p-1 rounded-lg border border-amber-500/50 shadow-inner">
@@ -252,6 +289,16 @@ const Navbar = () => {
         <div className="md:hidden flex items-center space-x-2">
           <button
             type="button"
+            onClick={handleCastVoteClick}
+            disabled={switching}
+            className="p-1.5 px-2.5 rounded bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 text-xs font-black flex items-center space-x-1 shadow"
+            title="Vote Now"
+          >
+            <Vote className="w-3.5 h-3.5" />
+            <span>VOTE</span>
+          </button>
+          <button
+            type="button"
             onClick={handleAutoCycle}
             disabled={switching}
             className="p-1.5 px-2.5 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold flex items-center space-x-1"
@@ -270,7 +317,17 @@ const Navbar = () => {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-[#051C34] border-t border-slate-700 px-4 pt-2 pb-4 space-y-2">
+        <div className="md:hidden bg-[#051C34] border-t border-slate-700 px-4 pt-3 pb-4 space-y-2">
+          {/* Prominent Mobile Voting Button */}
+          <button
+            type="button"
+            onClick={handleCastVoteClick}
+            className="w-full py-2.5 px-3 rounded-lg text-xs font-black bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 flex items-center justify-center space-x-2 shadow-md active:scale-98"
+          >
+            <Vote className="w-4 h-4" />
+            <span>CAST REAL VOTE ON EVM (मतदान करें) ➔</span>
+          </button>
+
           <Link to="/" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 text-sm text-slate-200">
             Home
           </Link>

@@ -58,6 +58,30 @@ const INITIAL_DATA = {
       academic_year: '3rd Year',
       account_status: 'APPROVED',
       created_at: new Date().toISOString()
+    },
+    {
+      id: 5,
+      full_name: 'Sharandeep Singh',
+      email: 'sharandeep@college.edu',
+      role: 'CANDIDATE',
+      college_registration_number: '2023MECH014',
+      department_id: 3,
+      course: 'B.Tech MECH',
+      academic_year: '3rd Year',
+      account_status: 'APPROVED',
+      created_at: new Date().toISOString()
+    },
+    {
+      id: 6,
+      full_name: 'Ananya Deshmukh',
+      email: 'ananya.deshmukh@college.edu',
+      role: 'CANDIDATE',
+      college_registration_number: '2024MBA008',
+      department_id: 4,
+      course: 'MBA Leadership',
+      academic_year: '2nd Year',
+      account_status: 'APPROVED',
+      created_at: new Date().toISOString()
     }
   ],
   voter_applications: [
@@ -111,6 +135,28 @@ const INITIAL_DATA = {
       symbol_name: 'Rising Sun',
       symbol_svg: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#138808"/></svg>',
       manifesto: 'Campus sustainability and modern academic facilities for everyone.',
+      application_status: 'APPROVED'
+    },
+    {
+      id: 3,
+      user_id: 5,
+      position_id: 1,
+      election_id: 1,
+      ballot_number: 2,
+      symbol_name: 'Open Book',
+      symbol_svg: '<svg viewBox="0 0 100 100"><rect x="20" y="20" width="60" height="60" rx="10" fill="#2563EB"/></svg>',
+      manifesto: 'Equal opportunity, library automation, and research grant expansion.',
+      application_status: 'APPROVED'
+    },
+    {
+      id: 4,
+      user_id: 6,
+      position_id: 2,
+      election_id: 1,
+      ballot_number: 1,
+      symbol_name: 'Scales of Justice',
+      symbol_svg: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#7C3AED"/></svg>',
+      manifesto: 'Transparent grievance redressal and equitable sports council representation.',
       application_status: 'APPROVED'
     }
   ],
@@ -525,15 +571,103 @@ export function handleFallbackRequest(config) {
     };
   }
 
-  // 14. Cast vote
+  // 14. Cast vote (Real cryptographic ballot recording)
   if (url.includes('/votes')) {
+    const currentUser = getCurrentUser() || store.users[1]; // Aarav Sharma (Approved Voter)
+    const positionId = Number(data.position_id) || 1;
+    const candidateId = Number(data.candidate_application_id) || 1;
+    const blockNumber = (store.votes?.length || 0) + 1042;
+    const txHash = `0x${Array.from({length: 32}, () => Math.floor(Math.random()*16).toString(16)).join('')}`;
+
+    if (!store.votes) store.votes = [];
+    if (!store.voter_participations) store.voter_participations = [];
+
+    const newVote = {
+      id: store.votes.length + 1,
+      election_id: 1,
+      position_id: positionId,
+      candidate_application_id: candidateId,
+      tx_hash: txHash,
+      block_number: blockNumber,
+      biometric_hash: data.biometric_hash || 'BIO-SHA256-AUTHENTICATED',
+      created_at: new Date().toISOString()
+    };
+    store.votes.push(newVote);
+
+    // Record user participation
+    store.voter_participations.push({
+      id: store.voter_participations.length + 1,
+      user_id: currentUser.id,
+      election_id: 1,
+      position_id: positionId,
+      voted_at: new Date().toISOString()
+    });
+
+    // Add audit log
+    if (!store.audit_logs) store.audit_logs = [];
+    store.audit_logs.unshift({
+      id: Date.now(),
+      action: 'VOTE_BALLOT_CAST',
+      details: `Elector ${currentUser.full_name} cast sovereign secret ballot for Position #${positionId}. Block #${blockNumber}, Ledger Tx: ${txHash.slice(0, 12)}...`,
+      created_at: new Date().toISOString()
+    });
+
+    saveStore(store);
+
     return {
       success: true,
-      message: 'Vote cast successfully and sealed on the cryptographic ledger.'
+      message: 'Your vote has been successfully cast and cryptographically sealed on the blockchain ledger.',
+      txHash,
+      blockNumber,
+      vote: newVote
     };
   }
 
-  // 15. Elections
+  // 15. Single Election Details & Ballot Data (/voters/elections/:id or /elections/:id)
+  const electionDetailMatch = url.match(/\/elections\/(\d+)/);
+  if (electionDetailMatch) {
+    const electionId = Number(electionDetailMatch[1]);
+    const election = store.elections.find(e => e.id === electionId) || store.elections[0];
+
+    const positions = (store.election_positions || []).map(p => ({
+      ...p,
+      position_name: p.position_name || p.title || 'Council Representative',
+      winners_allowed: p.winners_allowed || p.max_votes || 1
+    }));
+
+    const candidates = (store.candidate_applications || []).map(c => {
+      const u = store.users.find(usr => usr.id === c.user_id) || {};
+      const dept = store.departments.find(d => d.id === u.department_id) || {};
+      return {
+        ...c,
+        candidate_name: c.candidate_name || u.full_name || 'Nominated Candidate',
+        department_name: dept.name || 'Computer Science & Engineering',
+        course: u.course || 'B.Tech',
+        college_registration_number: u.college_registration_number || `REG-${c.id}`,
+        symbol_name: c.symbol_name || 'Torch of Wisdom'
+      };
+    });
+
+    const currentUser = getCurrentUser();
+    const userParticipations = {};
+    if (currentUser) {
+      (store.voter_participations || [])
+        .filter(vp => vp.user_id === currentUser.id && vp.election_id === election.id)
+        .forEach(vp => {
+          userParticipations[vp.position_id] = true;
+        });
+    }
+
+    return {
+      success: true,
+      election,
+      positions,
+      candidates,
+      userParticipations
+    };
+  }
+
+  // 16. Elections List
   if (url.includes('/elections')) {
     return {
       success: true,

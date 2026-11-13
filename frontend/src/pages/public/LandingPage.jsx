@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import MainLayout from '../../layouts/MainLayout';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../services/api';
@@ -21,9 +21,23 @@ import {
 } from 'lucide-react';
 
 const LandingPage = () => {
-  const { user } = useAuth();
+  const { user, switchToRole } = useAuth();
+  const navigate = useNavigate();
   const [elections, setElections] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  const handleVoteNowDirect = async () => {
+    if (user && user.role === 'VOTER' && user.account_status === 'APPROVED') {
+      navigate('/voter/elections/1');
+      return;
+    }
+    try {
+      await switchToRole('VOTER');
+      navigate('/voter/elections/1');
+    } catch (e) {
+      navigate('/voter/elections/1');
+    }
+  };
 
   useEffect(() => {
     const fetchElections = async () => {
@@ -67,20 +81,27 @@ const LandingPage = () => {
             </p>
 
             {/* Quick Call to Action Buttons */}
-            <div className="pt-4 flex flex-wrap gap-3">
+            <div className="pt-4 flex flex-wrap items-center gap-3">
+              {/* PRIMARY STATUTORY CAST VOTE BUTTON FOR ALL USERS */}
+              <button
+                type="button"
+                onClick={handleVoteNowDirect}
+                className="px-6 py-3.5 bg-gradient-to-r from-emerald-500 via-emerald-400 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black rounded-xl shadow-xl shadow-emerald-500/30 hover:shadow-2xl transition-all flex items-center space-x-2.5 text-sm sm:text-base cursor-pointer ring-4 ring-emerald-300/40 active:scale-95"
+              >
+                <span className="relative flex h-3 w-3">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-slate-900 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-3 w-3 bg-slate-950"></span>
+                </span>
+                <Vote className="w-5 h-5 text-slate-950" />
+                <span>CAST YOUR VOTE NOW (EVM BALLOT) ➔</span>
+              </button>
+
               {user ? (
                 user.role === 'VOTER' ? (
                   <>
                     <Link
-                      to="/voter/elections/1"
-                      className="px-6 py-3 bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold rounded-lg shadow-lg hover:shadow-xl transition-all flex items-center space-x-2 text-sm"
-                    >
-                      <Vote className="w-4 h-4" />
-                      <span>Open EVM Ballot Booth</span>
-                    </Link>
-                    <Link
                       to="/voter/digital-epic"
-                      className="px-6 py-3 bg-white/10 hover:bg-white/20 text-white font-bold rounded-lg border border-white/30 transition-all flex items-center space-x-2 text-sm backdrop-blur-xs"
+                      className="px-5 py-3 bg-white/10 hover:bg-white/20 text-white font-bold rounded-lg border border-white/30 transition-all flex items-center space-x-2 text-sm backdrop-blur-xs"
                     >
                       <UserCheck className="w-4 h-4 text-emerald-400" />
                       <span>My E-EPIC Voter Card</span>
@@ -90,23 +111,16 @@ const LandingPage = () => {
                   <>
                     <Link
                       to="/admin/dashboard"
-                      className="px-6 py-3 bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold rounded-lg shadow-lg hover:shadow-xl transition-all flex items-center space-x-2 text-sm"
+                      className="px-5 py-3 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-lg border border-blue-500/40 transition-all flex items-center space-x-2 text-sm"
                     >
-                      <Shield className="w-4 h-4" />
-                      <span>Open Chief Officer Dashboard</span>
-                    </Link>
-                    <Link
-                      to="/admin/voter-applications"
-                      className="px-6 py-3 bg-white/10 hover:bg-white/20 text-white font-bold rounded-lg border border-white/30 transition-all flex items-center space-x-2 text-sm backdrop-blur-xs"
-                    >
-                      <UserCheck className="w-4 h-4 text-amber-400" />
-                      <span>Scrutinize Voters (Form 6-C)</span>
+                      <Shield className="w-4 h-4 text-amber-400" />
+                      <span>Chief Officer Dashboard</span>
                     </Link>
                   </>
                 ) : (
                   <Link
                     to="/candidate/dashboard"
-                    className="px-6 py-3 bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold rounded-lg shadow-lg hover:shadow-xl transition-all flex items-center space-x-2 text-sm"
+                    className="px-5 py-3 bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold rounded-lg shadow-lg hover:shadow-xl transition-all flex items-center space-x-2 text-sm"
                   >
                     <Award className="w-4 h-4" />
                     <span>Candidate Dashboard</span>
@@ -116,17 +130,16 @@ const LandingPage = () => {
                 <>
                   <Link
                     to="/register"
-                    className="px-6 py-3 bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold rounded-lg shadow-lg hover:shadow-xl transition-all flex items-center space-x-2 text-sm"
+                    className="px-5 py-3 bg-white/10 hover:bg-white/20 text-white font-bold rounded-lg border border-white/30 transition-all flex items-center space-x-2 text-sm backdrop-blur-xs"
                   >
-                    <UserCheck className="w-4 h-4" />
-                    <span>Register as Voter (Form 6-C)</span>
+                    <UserCheck className="w-4 h-4 text-amber-300" />
+                    <span>Register (Form 6-C)</span>
                   </Link>
                   <Link
                     to="/login"
-                    className="px-6 py-3 bg-white/10 hover:bg-white/20 text-white font-bold rounded-lg border border-white/30 transition-all flex items-center space-x-2 text-sm backdrop-blur-xs"
+                    className="px-5 py-3 bg-white/10 hover:bg-white/20 text-white font-bold rounded-lg border border-white/30 transition-all flex items-center space-x-2 text-sm backdrop-blur-xs"
                   >
-                    <Vote className="w-4 h-4 text-amber-400" />
-                    <span>Access Ballot Booth</span>
+                    <span>Portal Login</span>
                   </Link>
                 </>
               )}
