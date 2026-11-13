@@ -6,6 +6,7 @@ const authenticate = require('../middleware/authenticate');
 // Public routes
 router.post('/register', authController.register);
 router.post('/login', authController.login);
+router.post('/biometric-login', authController.biometricLogin);
 router.post('/logout', authController.logout);
 router.post('/switch-role', authController.switchRole);
 

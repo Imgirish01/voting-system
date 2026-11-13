@@ -45,6 +45,10 @@
   box-shadow: 0 0 12px 3px rgba(34, 197, 94, 0.9);
 }
 
+.mirror {
+  transform: scaleX(-1);
+}
+
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;

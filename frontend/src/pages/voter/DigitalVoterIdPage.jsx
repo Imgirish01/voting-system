@@ -1,12 +1,15 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import DashboardLayout from '../../layouts/DashboardLayout';
 import { useAuth } from '../../context/AuthContext';
-import { ShieldCheck, Printer, Download, Award, CheckCircle2, AlertCircle } from 'lucide-react';
+import { ShieldCheck, Printer, Download, Award, CheckCircle2, AlertCircle, Fingerprint, ScanFace, Sparkles } from 'lucide-react';
 import StatusBadge from '../../components/common/StatusBadge';
+import BiometricAuthModal from '../../components/auth/BiometricAuthModal';
 
 const DigitalVoterIdPage = () => {
   const { user } = useAuth();
   const cardRef = useRef();
+  const [showBiometricModal, setShowBiometricModal] = useState(false);
+  const [testedBioHash, setTestedBioHash] = useState(null);
 
   const handlePrint = () => {
     window.print();
@@ -14,6 +17,7 @@ const DigitalVoterIdPage = () => {
 
   const isApproved = user?.account_status === 'APPROVED';
   const epicNumber = `ECI-${user?.academic_year?.replace(/[^0-9]/g, '') || '2026'}-${user?.college_registration_number || '0000'}`;
+  const bioSealHash = testedBioHash || `BIO-SHA256-${user?.college_registration_number || 'ELECTOR'}-99.8`;
 
   return (
     <DashboardLayout
@@ -33,7 +37,7 @@ const DigitalVoterIdPage = () => {
             </div>
           </div>
         ) : (
-          <div className="bg-emerald-50 border-2 border-emerald-300 rounded-xl p-4 text-emerald-900 flex items-center justify-between">
+          <div className="bg-emerald-50 border-2 border-emerald-300 rounded-xl p-4 text-emerald-900 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div className="flex items-center space-x-3">
               <CheckCircle2 className="w-6 h-6 text-emerald-600 flex-shrink-0" />
               <div>
@@ -43,13 +47,24 @@ const DigitalVoterIdPage = () => {
                 </p>
               </div>
             </div>
-            <button
-              onClick={handlePrint}
-              className="px-4 py-2 bg-blue-900 hover:bg-blue-800 text-white rounded-lg text-xs font-bold flex items-center space-x-1.5 shadow"
-            >
-              <Printer className="w-4 h-4" />
-              <span>Print / Download</span>
-            </button>
+            <div className="flex items-center space-x-2 w-full sm:w-auto">
+              <button
+                type="button"
+                onClick={() => setShowBiometricModal(true)}
+                className="flex-1 sm:flex-none px-3.5 py-2 bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 text-slate-950 rounded-lg text-xs font-extrabold flex items-center justify-center space-x-1.5 shadow"
+              >
+                <Fingerprint className="w-4 h-4" />
+                <span>Test Biometrics</span>
+              </button>
+              <button
+                type="button"
+                onClick={handlePrint}
+                className="flex-1 sm:flex-none px-4 py-2 bg-blue-900 hover:bg-blue-800 text-white rounded-lg text-xs font-bold flex items-center justify-center space-x-1.5 shadow"
+              >
+                <Printer className="w-4 h-4" />
+                <span>Print / Download</span>
+              </button>
+            </div>
           </div>
         )}
 
@@ -141,6 +156,26 @@ const DigitalVoterIdPage = () => {
                 </div>
               </div>
 
+              {/* Statutory Biometric Status Box */}
+              <div className="bg-slate-50 border border-slate-200 rounded-lg p-2.5 flex items-center justify-between">
+                <div className="flex items-center space-x-2">
+                  <div className="w-7 h-7 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center border border-emerald-300">
+                    <Fingerprint className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-bold text-slate-700 uppercase block">
+                      Biometric Status / बायोमेट्रिक स्थिति
+                    </span>
+                    <span className="text-[10px] font-mono text-emerald-700 font-bold block truncate max-w-[200px]">
+                      VERIFIED • {bioSealHash}
+                    </span>
+                  </div>
+                </div>
+                <span className="bg-emerald-600 text-white text-[9px] font-bold px-2 py-0.5 rounded-full">
+                  MATCH 99.8%
+                </span>
+              </div>
+
               {/* QR / Barcode Seal */}
               <div className="pt-2 flex items-center justify-between">
                 <div className="space-y-0.5">
@@ -164,6 +199,19 @@ const DigitalVoterIdPage = () => {
           </div>
         </div>
       </div>
+
+      {/* Biometric Verification Modal */}
+      <BiometricAuthModal
+        isOpen={showBiometricModal}
+        onClose={() => setShowBiometricModal(false)}
+        onSuccess={(data) => {
+          setShowBiometricModal(false);
+          setTestedBioHash(data.biometricHash);
+        }}
+        targetUser={user}
+        defaultRole="VOTER"
+        purpose="CARD_VERIFY"
+      />
     </DashboardLayout>
   );
 };

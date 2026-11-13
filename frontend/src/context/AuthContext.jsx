@@ -90,6 +90,35 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const loginWithBiometrics = async ({ role, email, biometricType = 'FINGERPRINT', biometricHash }) => {
+    setError(null);
+    setLoading(true);
+    try {
+      const res = await api.post('/auth/biometric-login', {
+        role,
+        email,
+        biometric_type: biometricType,
+        biometric_hash: biometricHash,
+      });
+      if (res.success && res.user) {
+        if (res.token) {
+          localStorage.setItem(TOKEN_KEY, res.token);
+        }
+        persistUser(res.user);
+        if (res.voterApplication) {
+          setVoterApplication(res.voterApplication);
+        }
+        return res;
+      }
+      throw new Error(res.message || 'Biometric login failed');
+    } catch (err) {
+      setError(err.message);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const logout = async () => {
     try {
       await api.post('/auth/logout');
@@ -195,6 +224,7 @@ export const AuthProvider = ({ children }) => {
         loading,
         error,
         login,
+        loginWithBiometrics,
         register,
         logout,
         switchAccount,

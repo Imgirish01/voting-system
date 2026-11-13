@@ -2,10 +2,11 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import MainLayout from '../../layouts/MainLayout';
 import { useAuth } from '../../context/AuthContext';
-import { Shield, LogIn, Lock, Mail, AlertCircle, CheckCircle2, User, KeyRound, ArrowRight } from 'lucide-react';
+import { Shield, LogIn, Lock, Mail, AlertCircle, CheckCircle2, User, KeyRound, ArrowRight, Fingerprint, ScanFace, Sparkles } from 'lucide-react';
+import BiometricAuthModal from '../../components/auth/BiometricAuthModal';
 
 const LoginPage = () => {
-  const { user, login, logout } = useAuth();
+  const { user, login, loginWithBiometrics, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -13,6 +14,34 @@ const LoginPage = () => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showBiometricModal, setShowBiometricModal] = useState(false);
+
+  // Biometric Login Handler
+  const handleBiometricSuccess = async (bioData) => {
+    setShowBiometricModal(false);
+    setError('');
+    setLoading(true);
+
+    try {
+      const res = await loginWithBiometrics(bioData);
+      const targetUser = res.user;
+
+      const from = location.state?.from?.pathname;
+      if (from) {
+        navigate(from, { replace: true });
+      } else if (targetUser.role === 'ADMIN') {
+        navigate('/admin/dashboard', { replace: true });
+      } else if (targetUser.role === 'CANDIDATE') {
+        navigate('/candidate/dashboard', { replace: true });
+      } else {
+        navigate('/voter/dashboard', { replace: true });
+      }
+    } catch (err) {
+      setError(err.message || 'Biometric authentication failed. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // 1-Click Auto Login Demo Helper
   const handleQuickLogin = async (demoEmail, demoPassword) => {
@@ -121,6 +150,39 @@ const LoginPage = () => {
                 <span>{error}</span>
               </div>
             )}
+
+            {/* 1-Touch Statutory Biometric Login Card */}
+            <div className="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 rounded-xl p-4 text-white border-2 border-amber-500 shadow-md">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center space-x-2">
+                  <div className="w-8 h-8 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center font-bold">
+                    <Fingerprint className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-xs font-extrabold uppercase tracking-wide text-amber-400">
+                      BIOMETRIC AUTHENTICATION (बायोमेट्रिक)
+                    </h3>
+                    <p className="text-[10px] text-slate-300">
+                      Fingerprint • Facial Recognition • Passkeys
+                    </p>
+                  </div>
+                </div>
+                <span className="text-[9px] bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 px-2 py-0.5 rounded-full font-mono font-bold">
+                  ACTIVE
+                </span>
+              </div>
+
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => setShowBiometricModal(true)}
+                className="w-full mt-2 py-2.5 px-3 bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black rounded-lg shadow transition-all flex items-center justify-center space-x-2 text-xs active:scale-98 cursor-pointer"
+              >
+                <Fingerprint className="w-4 h-4 text-slate-950" />
+                <span>SIGN IN WITH BIOMETRICS (TOUCH / FACE)</span>
+                <Sparkles className="w-3.5 h-3.5 text-blue-950" />
+              </button>
+            </div>
 
             {/* 1-Click Fast Role Switcher */}
             <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
@@ -233,6 +295,15 @@ const LoginPage = () => {
           </div>
         </div>
       </div>
+
+      {/* Statutory Biometric Auth Modal */}
+      <BiometricAuthModal
+        isOpen={showBiometricModal}
+        onClose={() => setShowBiometricModal(false)}
+        onSuccess={handleBiometricSuccess}
+        defaultRole="VOTER"
+        purpose="LOGIN"
+      />
     </MainLayout>
   );
 };

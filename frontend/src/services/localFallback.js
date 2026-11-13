@@ -290,6 +290,51 @@ export function handleFallbackRequest(config) {
     };
   }
 
+  // 2.1 Auth Biometric Login (WebAuthn / Passkey / Fingerprint / Face)
+  if (url === '/auth/biometric-login' || url.endsWith('/biometric-login')) {
+    const inputEmail = (data.email || '').trim().toLowerCase();
+    const inputRole = (data.role || '').toUpperCase();
+    let matchedUser = null;
+
+    if (inputEmail) {
+      matchedUser = store.users.find(u => u.email.toLowerCase() === inputEmail);
+    }
+
+    if (!matchedUser && inputRole) {
+      matchedUser = store.users.find(u => u.role === inputRole);
+    }
+
+    if (!matchedUser) {
+      matchedUser = store.users.find(u => u.role === 'VOTER') || store.users[0];
+    }
+
+    setCurrentUser(matchedUser);
+    const app = store.voter_applications.find(a => a.user_id === matchedUser.id) || null;
+
+    if (!store.audit_logs) store.audit_logs = [];
+    store.audit_logs.unshift({
+      id: Date.now(),
+      action: 'BIOMETRIC_LOGIN_VERIFIED',
+      details: `Biometric statutory verification approved for ${matchedUser.full_name} (${data.biometric_type || 'FINGERPRINT'}). Hash: ${data.biometric_hash || 'BIO-SHA256-OK'}`,
+      created_at: new Date().toISOString()
+    });
+    saveStore(store);
+
+    return {
+      success: true,
+      message: `Biometric verification successful! Welcome back, ${matchedUser.full_name}.`,
+      user: matchedUser,
+      voterApplication: app,
+      token: 'demo-eci-jwt-token',
+      biometric: {
+        verified: true,
+        type: data.biometric_type || 'FINGERPRINT',
+        hash: data.biometric_hash,
+        timestamp: new Date().toISOString()
+      }
+    };
+  }
+
   // 3. Auth Me
   if (url === '/auth/me' || url.endsWith('/me')) {
     const user = getCurrentUser() || store.users[0];

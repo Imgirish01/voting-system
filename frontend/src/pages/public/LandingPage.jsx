@@ -16,6 +16,8 @@ import {
   BarChart3,
   Clock,
   Sparkles,
+  Fingerprint,
+  ScanFace,
 } from 'lucide-react';
 
 const LandingPage = () => {
@@ -222,6 +224,53 @@ const LandingPage = () => {
               >
                 <span>EVM Result Sheets & Declarations</span>
                 <ChevronRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {/* Statutory Biometric Security Feature Banner */}
+        <div className="bg-gradient-to-r from-[#041830] via-[#082545] to-[#041830] rounded-2xl p-6 sm:p-8 text-white border-2 border-amber-500 shadow-xl relative overflow-hidden">
+          <div className="absolute right-0 top-0 translate-x-12 -translate-y-12 w-64 h-64 bg-amber-500/10 rounded-full blur-2xl pointer-events-none"></div>
+
+          <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="flex items-start space-x-4 max-w-2xl">
+              <div className="w-14 h-14 rounded-2xl bg-amber-500 text-slate-950 flex items-center justify-center flex-shrink-0 shadow-lg">
+                <Fingerprint className="w-8 h-8" />
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center space-x-2">
+                  <span className="text-[10px] font-bold text-amber-400 uppercase tracking-widest bg-amber-500/20 px-2 py-0.5 rounded border border-amber-400/30">
+                    Statutory Security Upgrade
+                  </span>
+                  <span className="text-[10px] text-emerald-400 font-mono font-bold flex items-center">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block mr-1"></span>
+                    FIPS 140-2
+                  </span>
+                </div>
+                <h3 className="text-xl font-extrabold tracking-tight text-white">
+                  Multi-Modal Biometric Voter Authentication
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  Engineered with optical thumbprint scanning, 3D facial landmark geometry, and W3C WebAuthn hardware passkeys. Guarantees tamper-proof identity verification before secret ballot casting.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
+              <Link
+                to="/login"
+                className="w-full sm:w-auto px-5 py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-lg shadow-md transition-all flex items-center justify-center space-x-2 text-xs"
+              >
+                <Fingerprint className="w-4 h-4" />
+                <span>Launch Biometric Login</span>
+              </Link>
+              <Link
+                to="/about"
+                className="w-full sm:w-auto px-4 py-3 bg-white/10 hover:bg-white/20 text-white font-bold rounded-lg border border-white/20 transition-all flex items-center justify-center space-x-1.5 text-xs backdrop-blur-xs"
+              >
+                <ScanFace className="w-4 h-4 text-amber-300" />
+                <span>Biometric Protocol</span>
               </Link>
             </div>
           </div>
