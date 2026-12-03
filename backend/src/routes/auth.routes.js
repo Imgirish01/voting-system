@@ -9,6 +9,7 @@ router.post('/login', authController.login);
 router.post('/biometric-login', authController.biometricLogin);
 router.post('/logout', authController.logout);
 router.post('/switch-role', authController.switchRole);
+router.post('/switch-voter', authController.switchVoter);
 
 // Authenticated route
 router.get('/me', authenticate, authController.getMe);

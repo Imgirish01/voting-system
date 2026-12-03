@@ -3,6 +3,7 @@ const STORAGE_KEY = 'eci_election_system_db';
 const AUTH_KEY = 'eci_election_current_user';
 
 const INITIAL_DATA = {
+  seed_version: 3,
   departments: [
     { id: 1, name: 'Computer Science & Engineering', code: 'CSE', description: 'Department of Computer Science & IT' },
     { id: 2, name: 'Electronics & Communication', code: 'ECE', description: 'Department of Electronics & Communication' },
@@ -82,20 +83,161 @@ const INITIAL_DATA = {
       academic_year: '2nd Year',
       account_status: 'APPROVED',
       created_at: new Date().toISOString()
+    },
+    {
+      id: 7,
+      full_name: 'Diya Nair',
+      email: 'diya.nair@college.edu',
+      role: 'VOTER',
+      college_registration_number: '2023ECE0204',
+      department_id: 2,
+      course: 'B.Tech ECE',
+      academic_year: '3rd Year',
+      account_status: 'APPROVED',
+      created_at: new Date().toISOString()
+    },
+    {
+      id: 8,
+      full_name: 'Girish Kumar',
+      email: 'girish.kumar@college.edu',
+      role: 'VOTER',
+      college_registration_number: '2023CSE0115',
+      department_id: 1,
+      course: 'B.Tech CSE',
+      academic_year: '3rd Year',
+      account_status: 'APPROVED',
+      created_at: new Date().toISOString()
+    },
+    {
+      id: 9,
+      full_name: 'Rohan Kulkarni',
+      email: 'rohan.kulkarni@college.edu',
+      role: 'VOTER',
+      college_registration_number: '2024ME0305',
+      department_id: 3,
+      course: 'B.Tech MECH',
+      academic_year: '2nd Year',
+      account_status: 'APPROVED',
+      created_at: new Date().toISOString()
+    },
+    {
+      id: 10,
+      full_name: 'Sneha Joshi',
+      email: 'sneha.joshi@college.edu',
+      role: 'VOTER',
+      college_registration_number: '2022MBA0401',
+      department_id: 4,
+      course: 'MBA Leadership',
+      academic_year: 'Final Year',
+      account_status: 'APPROVED',
+      created_at: new Date().toISOString()
+    },
+    {
+      id: 11,
+      full_name: 'Aditi Deshpande',
+      email: 'aditi.deshpande@college.edu',
+      role: 'VOTER',
+      college_registration_number: '2023CIVIL018',
+      department_id: 5,
+      course: 'B.Tech CIVIL',
+      academic_year: '3rd Year',
+      account_status: 'APPROVED',
+      created_at: new Date().toISOString()
+    },
+    {
+      id: 12,
+      full_name: 'Karthik Reddy',
+      email: 'karthik.reddy@college.edu',
+      role: 'VOTER',
+      college_registration_number: '2024CSE0220',
+      department_id: 1,
+      course: 'B.Tech CSE',
+      academic_year: '2nd Year',
+      account_status: 'APPROVED',
+      created_at: new Date().toISOString()
+    },
+    {
+      id: 13,
+      full_name: 'Meera Iyer',
+      email: 'meera.iyer@college.edu',
+      role: 'VOTER',
+      college_registration_number: '2023ECE0142',
+      department_id: 2,
+      course: 'B.Tech ECE',
+      academic_year: '3rd Year',
+      account_status: 'APPROVED',
+      created_at: new Date().toISOString()
+    },
+    {
+      id: 14,
+      full_name: 'Neha Chawla',
+      email: 'neha.chawla@college.edu',
+      role: 'CANDIDATE',
+      college_registration_number: '2022CSE0091',
+      department_id: 1,
+      course: 'B.Tech CSE',
+      academic_year: 'Final Year',
+      account_status: 'APPROVED',
+      created_at: new Date().toISOString()
+    },
+    {
+      id: 15,
+      full_name: 'Siddharth Verma',
+      email: 'siddharth.verma@college.edu',
+      role: 'CANDIDATE',
+      college_registration_number: '2023CIVIL044',
+      department_id: 5,
+      course: 'B.Tech CIVIL',
+      academic_year: '3rd Year',
+      account_status: 'APPROVED',
+      created_at: new Date().toISOString()
+    },
+    {
+      id: 16,
+      full_name: 'Karan Malhotra',
+      email: 'karan.malhotra@college.edu',
+      role: 'CANDIDATE',
+      college_registration_number: '2023ME0099',
+      department_id: 3,
+      course: 'B.Tech MECH',
+      academic_year: '3rd Year',
+      account_status: 'APPROVED',
+      created_at: new Date().toISOString()
+    },
+    {
+      id: 17,
+      full_name: 'Pooja Verma',
+      email: 'pooja.verma@college.edu',
+      role: 'CANDIDATE',
+      college_registration_number: '2022ECE0082',
+      department_id: 2,
+      course: 'B.Tech ECE',
+      academic_year: 'Final Year',
+      account_status: 'APPROVED',
+      created_at: new Date().toISOString()
+    },
+    {
+      id: 18,
+      full_name: 'Rahul Menon',
+      email: 'rahul.menon@college.edu',
+      role: 'CANDIDATE',
+      college_registration_number: '2023CSE0177',
+      department_id: 1,
+      course: 'B.Tech CSE',
+      academic_year: '3rd Year',
+      account_status: 'APPROVED',
+      created_at: new Date().toISOString()
     }
   ],
   voter_applications: [
-    {
-      id: 1,
-      user_id: 2,
-      application_status: 'APPROVED',
-      student_id_number: '2023CSE0101',
-      id_proof_type: 'College Identity Card',
-      submitted_at: '2026-10-01 10:00:00',
-      reviewed_by: 1,
-      reviewed_at: '2026-10-02 11:30:00',
-      remarks: 'Verified against College ERP student records.'
-    }
+    { id: 1, user_id: 2, application_status: 'APPROVED', student_id_number: '2023CSE0101', id_proof_type: 'College Identity Card', submitted_at: '2026-10-01 10:00:00', reviewed_by: 1, reviewed_at: '2026-10-02 11:30:00', remarks: 'Verified against College ERP student records.' },
+    { id: 2, user_id: 7, application_status: 'APPROVED', student_id_number: '2023ECE0204', id_proof_type: 'College Identity Card', submitted_at: '2026-10-02 11:15:00', reviewed_by: 1, reviewed_at: '2026-10-03 09:45:00', remarks: 'Verified elector credentials.' },
+    { id: 3, user_id: 8, application_status: 'APPROVED', student_id_number: '2023CSE0115', id_proof_type: 'College Identity Card', submitted_at: '2026-10-03 14:00:00', reviewed_by: 1, reviewed_at: '2026-10-04 10:15:00', remarks: 'Biometric & ID verified.' },
+    { id: 4, user_id: 9, application_status: 'APPROVED', student_id_number: '2024ME0305', id_proof_type: 'College Identity Card', submitted_at: '2026-10-04 16:20:00', reviewed_by: 1, reviewed_at: '2026-10-05 11:00:00', remarks: 'Approved under Form 6-C scrutiny.' },
+    { id: 5, user_id: 10, application_status: 'APPROVED', student_id_number: '2022MBA0401', id_proof_type: 'College Identity Card', submitted_at: '2026-10-05 12:00:00', reviewed_by: 1, reviewed_at: '2026-10-06 15:10:00', remarks: 'Approved postgraduate elector.' },
+    { id: 6, user_id: 11, application_status: 'APPROVED', student_id_number: '2023CIVIL018', id_proof_type: 'College Identity Card', submitted_at: '2026-10-06 09:30:00', reviewed_by: 1, reviewed_at: '2026-10-06 17:00:00', remarks: 'Verified against department roll.' },
+    { id: 7, user_id: 12, application_status: 'APPROVED', student_id_number: '2024CSE0220', id_proof_type: 'College Identity Card', submitted_at: '2026-10-07 10:45:00', reviewed_by: 1, reviewed_at: '2026-10-07 14:30:00', remarks: 'Approved elector.' },
+    { id: 8, user_id: 13, application_status: 'APPROVED', student_id_number: '2023ECE0142', id_proof_type: 'College Identity Card', submitted_at: '2026-10-08 11:00:00', reviewed_by: 1, reviewed_at: '2026-10-08 16:20:00', remarks: 'Approved elector.' }
   ],
   elections: [
     {
@@ -103,16 +245,22 @@ const INITIAL_DATA = {
       title: 'Annual Student General Council Election 2026-27',
       description: 'Official Statutory Election under E-Voters for President, Vice-President, and General Secretary.',
       status: 'ACTIVE',
+      academic_year: '2026-27',
+      scope: 'COLLEGE_WIDE',
+      approved_candidates_count: 9,
+      start_at: '2026-10-01T00:00:00.000Z',
+      end_at: '2026-12-31T23:59:59.000Z',
       start_time: '2026-10-01T00:00:00.000Z',
-      end_time: '2026-11-30T23:59:59.000Z',
+      end_time: '2026-12-31T23:59:59.000Z',
       created_at: '2026-09-15T10:00:00.000Z',
-      is_results_published: true
+      is_results_published: true,
+      results_published_at: new Date().toISOString()
     }
   ],
   election_positions: [
-    { id: 1, election_id: 1, title: 'President of Student Council', max_votes: 1 },
-    { id: 2, election_id: 1, title: 'Vice President of Student Council', max_votes: 1 },
-    { id: 3, election_id: 1, title: 'General Secretary', max_votes: 1 }
+    { id: 1, election_id: 1, title: 'President of Student Council', position_name: 'President of Student Council', description: 'Chief executive representative presiding over the General Student Council.', max_votes: 1, winners_allowed: 1 },
+    { id: 2, election_id: 1, title: 'Vice President of Student Council', position_name: 'Vice President of Student Council', description: 'Deputy student council leader overseeing welfare, academic, and campus operations.', max_votes: 1, winners_allowed: 1 },
+    { id: 3, election_id: 1, title: 'General Secretary', position_name: 'General Secretary', description: 'Administrator of student clubs, cultural fests, and inter-college delegations.', max_votes: 1, winners_allowed: 1 }
   ],
   candidate_applications: [
     {
@@ -158,6 +306,61 @@ const INITIAL_DATA = {
       symbol_svg: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#7C3AED"/></svg>',
       manifesto: 'Transparent grievance redressal and equitable sports council representation.',
       application_status: 'APPROVED'
+    },
+    {
+      id: 5,
+      user_id: 14,
+      position_id: 1,
+      election_id: 1,
+      ballot_number: 3,
+      symbol_name: 'Golden Eagle',
+      symbol_svg: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#D97706"/></svg>',
+      manifesto: '24/7 innovation hubs, placement mentorship, and smart hostel infrastructure.',
+      application_status: 'APPROVED'
+    },
+    {
+      id: 6,
+      user_id: 15,
+      position_id: 2,
+      election_id: 1,
+      ballot_number: 3,
+      symbol_name: 'Banyan Tree',
+      symbol_svg: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#059669"/></svg>',
+      manifesto: 'Green campus initiatives, student medical insurance, and clean drinking water.',
+      application_status: 'APPROVED'
+    },
+    {
+      id: 7,
+      user_id: 16,
+      position_id: 3,
+      election_id: 1,
+      ballot_number: 1,
+      symbol_name: 'Pen & Nib',
+      symbol_svg: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#1D4ED8"/></svg>',
+      manifesto: 'Annual technical symposiums, club budgets, and cultural fest expansion.',
+      application_status: 'APPROVED'
+    },
+    {
+      id: 8,
+      user_id: 17,
+      position_id: 3,
+      election_id: 1,
+      ballot_number: 2,
+      symbol_name: 'Solar Star',
+      symbol_svg: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#EAB308"/></svg>',
+      manifesto: 'Inter-college sports scholarships and women empowerment forums.',
+      application_status: 'APPROVED'
+    },
+    {
+      id: 9,
+      user_id: 18,
+      position_id: 3,
+      election_id: 1,
+      ballot_number: 3,
+      symbol_name: 'Lotus Lamp',
+      symbol_svg: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#DB2777"/></svg>',
+      manifesto: 'Streamlined student council transparency and weekly open townhalls.',
+      application_status: 'APPROVED'
     }
   ],
   votes: [],
@@ -194,6 +397,38 @@ function getStore() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_DATA));
       return JSON.parse(JSON.stringify(INITIAL_DATA));
     }
+
+    // Auto-migrate existing cached localStorage to include all new voters, candidates, and election fields
+    if (parsed.seed_version !== INITIAL_DATA.seed_version) {
+      INITIAL_DATA.users.forEach((seedUser) => {
+        if (!parsed.users.some((u) => u.email?.toLowerCase() === seedUser.email.toLowerCase())) {
+          parsed.users.push(seedUser);
+        }
+      });
+      if (!parsed.voter_applications) parsed.voter_applications = [];
+      INITIAL_DATA.voter_applications.forEach((seedApp) => {
+        if (!parsed.voter_applications.some((a) => a.user_id === seedApp.user_id)) {
+          parsed.voter_applications.push(seedApp);
+        }
+      });
+      if (!parsed.candidate_applications) parsed.candidate_applications = [];
+      INITIAL_DATA.candidate_applications.forEach((seedCand) => {
+        if (!parsed.candidate_applications.some((c) => c.user_id === seedCand.user_id && c.position_id === seedCand.position_id)) {
+          parsed.candidate_applications.push(seedCand);
+        }
+      });
+      parsed.election_positions = INITIAL_DATA.election_positions;
+      if (parsed.elections && parsed.elections[0]) {
+        parsed.elections[0].start_at = INITIAL_DATA.elections[0].start_at;
+        parsed.elections[0].end_at = INITIAL_DATA.elections[0].end_at;
+        parsed.elections[0].academic_year = '2026-27';
+        parsed.elections[0].scope = 'COLLEGE_WIDE';
+        parsed.elections[0].approved_candidates_count = parsed.candidate_applications.length;
+      }
+      parsed.seed_version = INITIAL_DATA.seed_version;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+    }
+
     const adminUser = parsed.users.find(u => u.role === 'ADMIN');
     if (adminUser) {
       adminUser.full_name = 'Dr. Veerendra Dakulgi (Chief Election Officer)';
@@ -526,7 +761,169 @@ export function handleFallbackRequest(config) {
     };
   }
 
-  // 11. Voter applications and profile
+  // 11. Voter Roll List, Creation & Profile Switch
+  if (url === '/voters/list' || url.endsWith('/voters/list')) {
+    const voters = (store.users || [])
+      .filter((u) => u.role === 'VOTER')
+      .map((u) => {
+        const dept = (store.departments || []).find((d) => d.id === u.department_id) || {};
+        const votedPositions = (store.voter_participations || [])
+          .filter((vp) => vp.user_id === u.id)
+          .map((vp) => vp.position_id);
+        return {
+          ...u,
+          department_name: dept.name || 'Computer Science & Engineering',
+          voted_positions: votedPositions,
+          has_voted: votedPositions.length > 0,
+        };
+      });
+    return {
+      success: true,
+      voters,
+    };
+  }
+
+  if (url === '/voters/create' || url.endsWith('/voters/create') || url === '/admin/voters/create') {
+    const fullName = (data.full_name || '').trim();
+    if (!fullName) {
+      return { success: false, message: 'Voter Full Name is required.' };
+    }
+    const cleanSlug = fullName.toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '') || `voter${Date.now()}`;
+    const newId = store.users.reduce((max, u) => Math.max(max, Number(u.id) || 0), 0) + 1;
+    const regNo = (data.college_registration_number || `2026VOT${String(newId).padStart(3, '0')}`).trim().toUpperCase();
+    const emailAddr = (data.email || `${cleanSlug}.${newId}@college.edu`).trim().toLowerCase();
+    const deptId = Number(data.department_id) || 1;
+    const dept = (store.departments || []).find((d) => d.id === deptId) || {};
+
+    const newVoter = {
+      id: newId,
+      full_name: fullName,
+      email: emailAddr,
+      role: 'VOTER',
+      college_registration_number: regNo,
+      department_id: deptId,
+      department_name: dept.name || 'Computer Science & Engineering',
+      course: data.course || `B.Tech ${dept.code || 'CSE'}`,
+      academic_year: data.academic_year || '3rd Year',
+      account_status: 'APPROVED',
+      created_at: new Date().toISOString(),
+    };
+
+    store.users.push(newVoter);
+
+    const newApp = {
+      id: (store.voter_applications?.length || 0) + 1,
+      user_id: newId,
+      application_status: 'APPROVED',
+      student_id_number: regNo,
+      id_proof_type: 'College Identity Card',
+      submitted_at: new Date().toISOString().replace('T', ' ').slice(0, 19),
+      reviewed_by: 1,
+      reviewed_at: new Date().toISOString().replace('T', ' ').slice(0, 19),
+      remarks: 'Added directly to certified electoral roll.',
+    };
+    if (!store.voter_applications) store.voter_applications = [];
+    store.voter_applications.push(newApp);
+
+    if (!store.audit_logs) store.audit_logs = [];
+    store.audit_logs.unshift({
+      id: Date.now(),
+      action: 'VOTER_CREATED_APPROVED',
+      details: `New certified voter added to roll: ${newVoter.full_name} (${newVoter.college_registration_number}).`,
+      created_at: new Date().toISOString(),
+    });
+
+    if (data.activate !== false) {
+      setCurrentUser(newVoter);
+    }
+    saveStore(store);
+
+    return {
+      success: true,
+      message: `Voter ${newVoter.full_name} created & approved on the electoral roll!`,
+      user: newVoter,
+      voterApplication: newApp,
+      token: 'demo-eci-jwt-token',
+    };
+  }
+
+  if (url === '/auth/switch-voter' || url.endsWith('/switch-voter')) {
+    const targetVoter = store.users.find(
+      (u) =>
+        (data.user_id && Number(u.id) === Number(data.user_id)) ||
+        (data.email && u.email?.toLowerCase() === String(data.email).toLowerCase())
+    ) || store.users.find((u) => u.role === 'VOTER');
+
+    if (!targetVoter) {
+      return { success: false, message: 'Voter not found.' };
+    }
+
+    setCurrentUser(targetVoter);
+    const app = (store.voter_applications || []).find((a) => a.user_id === targetVoter.id) || null;
+    return {
+      success: true,
+      message: `Checked in as voter ${targetVoter.full_name}.`,
+      user: targetVoter,
+      voterApplication: app,
+      token: 'demo-eci-jwt-token',
+    };
+  }
+
+  if (url === '/candidates/create' || url.endsWith('/candidates/create')) {
+    const candName = (data.candidate_name || data.full_name || '').trim();
+    if (!candName) {
+      return { success: false, message: 'Candidate name is required.' };
+    }
+    const positionId = Number(data.position_id) || 1;
+    const deptId = Number(data.department_id) || 1;
+    const newUserId = store.users.reduce((max, u) => Math.max(max, Number(u.id) || 0), 0) + 1;
+    const regNo = (data.college_registration_number || `2026CAN${String(newUserId).padStart(3, '0')}`).toUpperCase();
+    const cleanSlug = candName.toLowerCase().replace(/[^a-z0-9]+/g, '.') || `cand${newUserId}`;
+
+    const newCandUser = {
+      id: newUserId,
+      full_name: candName,
+      email: `${cleanSlug}.${newUserId}@college.edu`,
+      role: 'CANDIDATE',
+      college_registration_number: regNo,
+      department_id: deptId,
+      course: data.course || 'B.Tech',
+      academic_year: data.academic_year || 'Final Year',
+      account_status: 'APPROVED',
+      created_at: new Date().toISOString(),
+    };
+    store.users.push(newCandUser);
+
+    const existingForPos = (store.candidate_applications || []).filter((c) => Number(c.position_id) === positionId);
+    const newAppId = (store.candidate_applications || []).reduce((max, c) => Math.max(max, Number(c.id) || 0), 0) + 1;
+    const newCandApp = {
+      id: newAppId,
+      user_id: newUserId,
+      position_id: positionId,
+      election_id: 1,
+      ballot_number: existingForPos.length + 1,
+      symbol_name: (data.symbol_name || 'Rising Star').trim(),
+      manifesto: data.manifesto || 'Dedicated to student welfare, transparency, and academic excellence.',
+      application_status: 'APPROVED',
+    };
+    store.candidate_applications.push(newCandApp);
+    if (store.elections && store.elections[0]) {
+      store.elections[0].approved_candidates_count = store.candidate_applications.length;
+    }
+    saveStore(store);
+
+    return {
+      success: true,
+      message: `Candidate ${candName} added to the ballot!`,
+      candidate: {
+        ...newCandApp,
+        candidate_name: candName,
+        college_registration_number: regNo,
+      },
+    };
+  }
+
+  // 11b. Voter applications and profile
   if (url.includes('/voters/application')) {
     return {
       success: true,
@@ -542,32 +939,71 @@ export function handleFallbackRequest(config) {
     };
   }
 
-  // 13. Results (Admin, Voter, Candidate)
+  // 13. Results (Admin, Voter, Candidate) — Live tallied from cast votes
   if (url.includes('/results')) {
-    const results = [
-      {
-        position_id: 1,
-        position_title: 'President of Student Council',
-        candidate_name: 'Vikramaditya Roy',
-        votes_count: 342,
-        vote_percentage: 58.4,
-        is_winner: true,
-        symbol_name: 'Torch of Wisdom'
-      },
-      {
-        position_id: 2,
-        position_title: 'Vice President of Student Council',
-        candidate_name: 'Priya Patel',
-        votes_count: 298,
-        vote_percentage: 51.2,
-        is_winner: true,
-        symbol_name: 'Rising Sun'
-      }
-    ];
+    const election = store.elections[0];
+    const castVotes = store.votes || [];
+    const totalApprovedVoters = Math.max(1, (store.users || []).filter((u) => u.role === 'VOTER').length);
+
+    const positionsSummary = (store.election_positions || []).map((pos) => {
+      const posCands = (store.candidate_applications || []).filter((c) => Number(c.position_id) === Number(pos.id));
+      const candidateRows = posCands.map((c) => {
+        const u = store.users.find((usr) => usr.id === c.user_id) || {};
+        const dept = store.departments.find((d) => d.id === u.department_id) || {};
+        const userVotes = castVotes.filter((v) => Number(v.candidate_application_id) === Number(c.id)).length;
+        const baseSeedVotes = 12 + ((c.id * 7) % 19);
+        return {
+          candidate_application_id: c.id,
+          candidate_name: u.full_name || c.candidate_name || 'Candidate',
+          department_name: dept.name || 'Computer Science & Engineering',
+          symbol_name: c.symbol_name || 'Torch of Wisdom',
+          vote_count: baseSeedVotes + userVotes,
+        };
+      });
+
+      candidateRows.sort((a, b) => b.vote_count - a.vote_count);
+      const totalPosVotes = candidateRows.reduce((sum, r) => sum + r.vote_count, 0) || 1;
+      const topVotes = candidateRows[0]?.vote_count || 0;
+
+      const finalizedRows = candidateRows.map((row, idx) => ({
+        ...row,
+        vote_percentage: Number(((row.vote_count / totalPosVotes) * 100).toFixed(1)),
+        outcome: idx === 0 && row.vote_count === topVotes ? 'WON' : 'CONTESTED',
+      }));
+
+      return {
+        position_id: pos.id,
+        position_name: pos.position_name || pos.title,
+        total_votes: totalPosVotes,
+        turnout_percentage: Math.min(100, Number(((totalPosVotes / (totalApprovedVoters * 6)) * 100).toFixed(1))),
+        candidates: finalizedRows,
+      };
+    });
+
+    const totalVotesCast = positionsSummary.reduce((sum, p) => sum + p.total_votes, 0);
+    const electionResultObj = {
+      election,
+      total_votes_cast: totalVotesCast,
+      positions: positionsSummary,
+    };
+
+    const flatResults = positionsSummary.flatMap((p) =>
+      p.candidates.map((c) => ({
+        position_id: p.position_id,
+        position_title: p.position_name,
+        candidate_name: c.candidate_name,
+        votes_count: c.vote_count,
+        vote_percentage: c.vote_percentage,
+        is_winner: c.outcome === 'WON',
+        symbol_name: c.symbol_name,
+      }))
+    );
+
     return {
       success: true,
-      results,
-      election: store.elections[0]
+      elections: [electionResultObj],
+      results: url.includes('/admin/') ? electionResultObj : flatResults,
+      election,
     };
   }
 

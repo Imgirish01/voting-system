@@ -8,6 +8,7 @@ const adminRoutes = require('./routes/admin.routes');
 const voterRoutes = require('./routes/voter.routes');
 const candidateRoutes = require('./routes/candidate.routes');
 const electionRoutes = require('./routes/election.routes');
+const authController = require('./controllers/auth.controller');
 
 const app = express();
 
@@ -47,6 +48,9 @@ app.get(['/api/health', '/health'], (req, res) => {
 
 // Mount Routes (support both /api/* and direct routes for Vercel rewrites)
 app.use(['/api/auth', '/auth'], authRoutes);
+app.get(['/api/voters/list', '/voters/list'], authController.listVoters);
+app.post(['/api/voters/create', '/voters/create'], authController.createVoter);
+app.post(['/api/candidates/create', '/candidates/create'], authController.createQuickCandidate);
 app.use(['/api/admin', '/admin'], adminRoutes);
 app.use(['/api/voters', '/api/voter', '/voters', '/voter'], voterRoutes);
 app.use(['/api/candidates', '/api/candidate', '/candidates', '/candidate'], candidateRoutes);

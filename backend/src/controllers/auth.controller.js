@@ -423,6 +423,194 @@ const biometricLogin = async (req, res, next) => {
   }
 };
 
+/**
+ * List All Approved Voters on the Electoral Roll
+ */
+const listVoters = async (req, res, next) => {
+  try {
+    const [voters] = await db.query(
+      `SELECT u.id, u.full_name, u.email, u.role, u.college_registration_number,
+              u.department_id, u.course, u.academic_year, u.account_status,
+              d.name as department_name
+       FROM users u
+       LEFT JOIN departments d ON u.department_id = d.id
+       WHERE u.role = 'VOTER'
+       ORDER BY u.id ASC`
+    );
+
+    const [participations] = await db.query('SELECT user_id, position_id FROM voter_participations');
+    const enriched = (voters || []).map((v) => {
+      const votedPositions = (participations || [])
+        .filter((p) => Number(p.user_id) === Number(v.id))
+        .map((p) => p.position_id);
+      return {
+        ...v,
+        voted_positions: votedPositions,
+        has_voted: votedPositions.length > 0,
+      };
+    });
+
+    return res.json({
+      success: true,
+      voters: enriched,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Switch Active Voter Session for Check-In Voting
+ */
+const switchVoter = async (req, res, next) => {
+  try {
+    const { user_id, email } = req.body;
+    let rows = [];
+    if (user_id) {
+      [rows] = await db.query("SELECT * FROM users WHERE id = ? AND role = 'VOTER'", [Number(user_id)]);
+    } else if (email) {
+      [rows] = await db.query("SELECT * FROM users WHERE email = ? AND role = 'VOTER'", [email.trim().toLowerCase()]);
+    }
+    if (!rows || rows.length === 0) {
+      [rows] = await db.query("SELECT * FROM users WHERE role = 'VOTER' AND account_status = 'APPROVED' LIMIT 1");
+    }
+    if (!rows || rows.length === 0) {
+      return res.status(404).json({ success: false, message: 'Voter not found.' });
+    }
+    const targetVoter = rows[0];
+    const token = signToken({ id: targetVoter.id, role: targetVoter.role, email: targetVoter.email });
+    res.cookie('token', token, getCookieOptions());
+    const { password_hash, ...safeUser } = targetVoter;
+    return res.json({
+      success: true,
+      message: `Checked in as voter ${safeUser.full_name}.`,
+      token,
+      user: safeUser,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Create & Instantly Approve a New Voter on the Roll
+ */
+const createVoter = async (req, res, next) => {
+  try {
+    const { full_name, college_registration_number, email, department_id = 1, course = 'B.Tech', academic_year = '3rd Year' } = req.body;
+    if (!full_name || !String(full_name).trim()) {
+      return res.status(400).json({ success: false, message: 'Voter Full Name is required.' });
+    }
+
+    const cleanName = String(full_name).trim();
+    const slug = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '') || 'voter';
+    const uniqueSuffix = Date.now().toString().slice(-4);
+    const regNo = (college_registration_number && String(college_registration_number).trim().toUpperCase()) || `2026VOT${uniqueSuffix}`;
+    const emailAddr = (email && String(email).trim().toLowerCase()) || `${slug}.${uniqueSuffix}@college.edu`;
+
+    const salt = await bcrypt.genSalt(10);
+    const passwordHash = await bcrypt.hash('Password@123', salt);
+
+    const [result] = await db.query(
+      `INSERT INTO users
+       (full_name, email, password_hash, role, college_registration_number, department_id, course, academic_year, account_status)
+       VALUES (?, ?, ?, 'VOTER', ?, ?, ?, ?, 'APPROVED')`,
+      [cleanName, emailAddr, passwordHash, regNo, Number(department_id) || 1, course, academic_year]
+    );
+
+    const userId = result.insertId;
+    await db.query(
+      `INSERT INTO voter_applications
+       (user_id, application_status, student_id_number, id_proof_type, remarks)
+       VALUES (?, 'APPROVED', ?, 'College Identity Card', 'Created and approved directly at Electoral Roll Check-In.')`,
+      [userId, regNo]
+    );
+
+    const token = signToken({ id: userId, role: 'VOTER', email: emailAddr });
+    res.cookie('token', token, getCookieOptions());
+
+    const safeUser = {
+      id: userId,
+      full_name: cleanName,
+      email: emailAddr,
+      role: 'VOTER',
+      college_registration_number: regNo,
+      department_id: Number(department_id) || 1,
+      course,
+      academic_year,
+      account_status: 'APPROVED',
+    };
+
+    return res.status(201).json({
+      success: true,
+      message: `Voter ${cleanName} created & approved on the electoral roll!`,
+      token,
+      user: safeUser,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Quick-Add an Approved Candidate Name to an Election Position
+ */
+const createQuickCandidate = async (req, res, next) => {
+  try {
+    const { candidate_name, full_name, position_id = 1, symbol_name = 'Rising Star', department_id = 1 } = req.body;
+    const cleanName = String(candidate_name || full_name || '').trim();
+    if (!cleanName) {
+      return res.status(400).json({ success: false, message: 'Candidate name is required.' });
+    }
+
+    const slug = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '') || 'cand';
+    const uniqueSuffix = Date.now().toString().slice(-4);
+    const regNo = `2026CAN${uniqueSuffix}`;
+    const emailAddr = `${slug}.${uniqueSuffix}@college.edu`;
+
+    const salt = await bcrypt.genSalt(10);
+    const passwordHash = await bcrypt.hash('Password@123', salt);
+
+    const [uRes] = await db.query(
+      `INSERT INTO users
+       (full_name, email, password_hash, role, college_registration_number, department_id, course, academic_year, account_status)
+       VALUES (?, ?, ?, 'CANDIDATE', ?, ?, 'B.Tech', 'Final Year', 'APPROVED')`,
+      [cleanName, emailAddr, passwordHash, regNo, Number(department_id) || 1]
+    );
+
+    const userId = uRes.insertId;
+    const [appRes] = await db.query(
+      `INSERT INTO candidate_applications
+       (user_id, election_id, position_id, biography, manifesto, symbol_name, symbol_icon, application_status)
+       VALUES (?, 1, ?, ?, ?, ?, 'award', 'APPROVED')`,
+      [
+        userId,
+        Number(position_id) || 1,
+        'Nominated campus candidate committed to transparent governance.',
+        'Dedicated to student welfare, transparency, and academic excellence.',
+        String(symbol_name || 'Rising Star').trim(),
+      ]
+    );
+
+    return res.status(201).json({
+      success: true,
+      message: `Candidate ${cleanName} added to the ballot!`,
+      candidate: {
+        id: appRes.insertId,
+        user_id: userId,
+        position_id: Number(position_id) || 1,
+        election_id: 1,
+        candidate_name: cleanName,
+        symbol_name: String(symbol_name || 'Rising Star').trim(),
+        college_registration_number: regNo,
+        application_status: 'APPROVED',
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   register,
   login,
@@ -430,5 +618,9 @@ module.exports = {
   getMe,
   switchRole,
   biometricLogin,
+  listVoters,
+  switchVoter,
+  createVoter,
+  createQuickCandidate,
 };
 

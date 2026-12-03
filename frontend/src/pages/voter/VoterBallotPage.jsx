@@ -15,20 +15,58 @@ import {
   Lock,
   ArrowLeft,
   Volume2,
+  Users,
+  UserPlus,
+  Award,
+  Plus,
 } from 'lucide-react';
 
 const VoterBallotPage = () => {
   const { id } = useParams();
-  const { user } = useAuth();
+  const { user, switchVoterProfile, createAndSwitchVoter } = useAuth();
 
   const [election, setElection] = useState(null);
   const [positions, setPositions] = useState([]);
   const [candidates, setCandidates] = useState([]);
+  const [votersList, setVotersList] = useState([]);
+  const [departments, setDepartments] = useState([]);
   const [userParticipations, setUserParticipations] = useState({});
   const [loading, setLoading] = useState(true);
   const [votingInProgress, setVotingInProgress] = useState(false);
   const [voteReceipt, setVoteReceipt] = useState(null);
   const [errorMessage, setErrorMessage] = useState('');
+  const [rollBannerMsg, setRollBannerMsg] = useState('');
+
+  // Inline Create Voter Form
+  const [showCreateVoter, setShowCreateVoter] = useState(false);
+  const [newVoterName, setNewVoterName] = useState('');
+  const [newVoterReg, setNewVoterReg] = useState('');
+  const [newVoterDept, setNewVoterDept] = useState('1');
+  const [creatingVoter, setCreatingVoter] = useState(false);
+
+  // Inline Add Candidate Name Form
+  const [showAddCandidate, setShowAddCandidate] = useState(false);
+  const [newCandName, setNewCandName] = useState('');
+  const [newCandPositionId, setNewCandPositionId] = useState('1');
+  const [newCandSymbol, setNewCandSymbol] = useState('Rising Star');
+  const [addingCandidate, setAddingCandidate] = useState(false);
+
+  const fetchVotersAndDepts = async () => {
+    try {
+      const [vRes, dRes] = await Promise.all([
+        api.get('/voters/list'),
+        api.get('/elections/departments'),
+      ]);
+      if (vRes?.success) {
+        setVotersList(vRes.voters || []);
+      }
+      if (dRes?.success) {
+        setDepartments(dRes.departments || []);
+      }
+    } catch (e) {
+      console.warn('Could not load voter roll:', e.message);
+    }
+  };
 
   const fetchElectionData = async () => {
     try {
@@ -49,7 +87,73 @@ const VoterBallotPage = () => {
 
   useEffect(() => {
     fetchElectionData();
+    fetchVotersAndDepts();
   }, [id]);
+
+  const handleSelectVoter = async (voter) => {
+    setErrorMessage('');
+    setRollBannerMsg('');
+    setVoteReceipt(null);
+    try {
+      await switchVoterProfile(voter.id);
+      setRollBannerMsg(`Checked in as ${voter.full_name} (${voter.college_registration_number}). Ready to cast ballot!`);
+      await fetchElectionData();
+      await fetchVotersAndDepts();
+    } catch (err) {
+      setErrorMessage(err.message || 'Failed to switch voter.');
+    }
+  };
+
+  const handleCreateVoterSubmit = async (e) => {
+    e.preventDefault();
+    if (!newVoterName.trim()) return;
+    setCreatingVoter(true);
+    setErrorMessage('');
+    setRollBannerMsg('');
+    setVoteReceipt(null);
+    try {
+      const res = await createAndSwitchVoter({
+        full_name: newVoterName.trim(),
+        college_registration_number: newVoterReg.trim() || undefined,
+        department_id: Number(newVoterDept) || 1,
+        activate: true,
+      });
+      setNewVoterName('');
+      setNewVoterReg('');
+      setShowCreateVoter(false);
+      setRollBannerMsg(res.message || 'New voter created and checked in!');
+      await fetchElectionData();
+      await fetchVotersAndDepts();
+    } catch (err) {
+      setErrorMessage(err.message || 'Failed to create voter.');
+    } finally {
+      setCreatingVoter(false);
+    }
+  };
+
+  const handleAddCandidateSubmit = async (e) => {
+    e.preventDefault();
+    if (!newCandName.trim()) return;
+    setAddingCandidate(true);
+    setErrorMessage('');
+    setRollBannerMsg('');
+    try {
+      const res = await api.post('/candidates/create', {
+        candidate_name: newCandName.trim(),
+        position_id: Number(newCandPositionId) || 1,
+        symbol_name: newCandSymbol.trim() || 'Rising Star',
+      });
+      setNewCandName('');
+      setNewCandSymbol('Rising Star');
+      setShowAddCandidate(false);
+      setRollBannerMsg(res.message || 'Candidate added to EVM ballot!');
+      await fetchElectionData();
+    } catch (err) {
+      setErrorMessage(err.message || 'Failed to add candidate.');
+    } finally {
+      setAddingCandidate(false);
+    }
+  };
 
   const handleCastVote = async ({ position_id, candidate_application_id, biometric_hash, biometric_type }) => {
     setVotingInProgress(true);
@@ -72,8 +176,9 @@ const VoterBallotPage = () => {
         biometricHash: biometric_hash || 'BIO-SHA256-VERIFIED',
       });
 
-      // Mark this position as voted locally
+      // Mark this position as voted locally and refresh voter roll status
       setUserParticipations((prev) => ({ ...prev, [position_id]: true }));
+      fetchVotersAndDepts();
     } catch (err) {
       setErrorMessage(err.message || 'Failed to record vote ballot.');
       throw err;
@@ -220,6 +325,201 @@ const VoterBallotPage = () => {
                 <span>
                   <strong>Ballot Secrecy Guaranteed:</strong> Your vote is cryptographically anonymized. Press the blue button next to your chosen candidate to cast your vote.
                 </span>
+              </div>
+            </div>
+
+            {/* Elector Check-In, Create Voter & Add Candidate Name Panel */}
+            <div className="bg-white rounded-2xl shadow-sm border-2 border-blue-900/15 overflow-hidden">
+              <div className="bg-slate-900 text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2 border-b-2 border-amber-500">
+                <div className="flex items-center space-x-2">
+                  <Users className="w-4 h-4 text-amber-400" />
+                  <h4 className="text-xs sm:text-sm font-extrabold uppercase tracking-wide">
+                    Elector Check-In & Voter Roll ({votersList.length} Approved Voters)
+                  </h4>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowCreateVoter((prev) => !prev);
+                      setShowAddCandidate(false);
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs flex items-center space-x-1 shadow cursor-pointer"
+                  >
+                    <UserPlus className="w-3.5 h-3.5" />
+                    <span>+ Create Voter</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowAddCandidate((prev) => !prev);
+                      setShowCreateVoter(false);
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs flex items-center space-x-1 shadow cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>+ Add Candidate Name</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="p-5 space-y-4">
+                {rollBannerMsg && (
+                  <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs font-semibold flex items-center space-x-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                    <span>{rollBannerMsg}</span>
+                  </div>
+                )}
+
+                {/* Inline Form: Create New Voter */}
+                {showCreateVoter && (
+                  <form onSubmit={handleCreateVoterSubmit} className="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <h5 className="text-xs font-extrabold text-emerald-950 uppercase flex items-center space-x-1.5">
+                        <UserPlus className="w-4 h-4 text-emerald-700" />
+                        <span>Add New Approved Voter to Roll (Form 6-C Instant)</span>
+                      </h5>
+                      <button
+                        type="button"
+                        onClick={() => setShowCreateVoter(false)}
+                        className="text-xs text-slate-500 hover:text-slate-800 font-bold"
+                      >
+                        Close
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      <input
+                        type="text"
+                        required
+                        value={newVoterName}
+                        onChange={(e) => setNewVoterName(e.target.value)}
+                        placeholder="Voter Full Name (e.g. Riya Sharma)"
+                        className="px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-600 outline-none"
+                      />
+                      <input
+                        type="text"
+                        value={newVoterReg}
+                        onChange={(e) => setNewVoterReg(e.target.value)}
+                        placeholder="Roll / Reg No. (optional)"
+                        className="px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-600 outline-none"
+                      />
+                      <select
+                        value={newVoterDept}
+                        onChange={(e) => setNewVoterDept(e.target.value)}
+                        className="px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-600 outline-none"
+                      >
+                        {(departments.length > 0 ? departments : [
+                          { id: 1, name: 'Computer Science & Engineering' },
+                          { id: 2, name: 'Electronics & Communication' },
+                          { id: 3, name: 'Mechanical Engineering' },
+                          { id: 4, name: 'Business Administration' },
+                          { id: 5, name: 'Civil Engineering' },
+                        ]).map((d) => (
+                          <option key={d.id} value={d.id}>{d.name}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="flex justify-end">
+                      <button
+                        type="submit"
+                        disabled={creatingVoter}
+                        className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-xs shadow cursor-pointer"
+                      >
+                        {creatingVoter ? 'Adding Voter...' : 'Create Voter & Check In to Vote →'}
+                      </button>
+                    </div>
+                  </form>
+                )}
+
+                {/* Inline Form: Add Candidate Name */}
+                {showAddCandidate && (
+                  <form onSubmit={handleAddCandidateSubmit} className="p-4 rounded-xl bg-amber-50/80 border border-amber-200 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <h5 className="text-xs font-extrabold text-amber-950 uppercase flex items-center space-x-1.5">
+                        <Award className="w-4 h-4 text-amber-700" />
+                        <span>Add Candidate Name to EVM Ballot</span>
+                      </h5>
+                      <button
+                        type="button"
+                        onClick={() => setShowAddCandidate(false)}
+                        className="text-xs text-slate-500 hover:text-slate-800 font-bold"
+                      >
+                        Close
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      <input
+                        type="text"
+                        required
+                        value={newCandName}
+                        onChange={(e) => setNewCandName(e.target.value)}
+                        placeholder="Candidate Full Name"
+                        className="px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none"
+                      />
+                      <select
+                        value={newCandPositionId}
+                        onChange={(e) => setNewCandPositionId(e.target.value)}
+                        className="px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none"
+                      >
+                        {positions.map((pos) => (
+                          <option key={pos.id} value={pos.id}>{pos.position_name}</option>
+                        ))}
+                      </select>
+                      <input
+                        type="text"
+                        value={newCandSymbol}
+                        onChange={(e) => setNewCandSymbol(e.target.value)}
+                        placeholder="Symbol Name (e.g. Rising Star)"
+                        className="px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none"
+                      />
+                    </div>
+                    <div className="flex justify-end">
+                      <button
+                        type="submit"
+                        disabled={addingCandidate}
+                        className="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black rounded-lg text-xs shadow cursor-pointer"
+                      >
+                        {addingCandidate ? 'Adding...' : 'Add Candidate to Ballot Unit →'}
+                      </button>
+                    </div>
+                  </form>
+                )}
+
+                {/* Select Any Voter Chip to Cast Their Vote */}
+                <div className="space-y-2">
+                  <p className="text-[11px] font-bold text-slate-600 uppercase">
+                    Select Voter Profile to Cast Vote (Active: <span className="text-blue-900">{user?.full_name}</span>):
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {votersList.map((v) => {
+                      const isCurrentVoter = user && Number(user.id) === Number(v.id);
+                      return (
+                        <button
+                          key={v.id}
+                          type="button"
+                          onClick={() => handleSelectVoter(v)}
+                          className={`px-3 py-2 rounded-xl border text-left transition-all cursor-pointer flex items-center space-x-2 text-xs ${
+                            isCurrentVoter
+                              ? 'bg-blue-900 text-white border-blue-900 shadow-md ring-2 ring-amber-400'
+                              : 'bg-slate-50 hover:bg-blue-50 text-slate-800 border-slate-200'
+                          }`}
+                        >
+                          <div className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-[10px] ${
+                            isCurrentVoter ? 'bg-amber-400 text-slate-950' : 'bg-slate-200 text-slate-700'
+                          }`}>
+                            {v.full_name.charAt(0).toUpperCase()}
+                          </div>
+                          <div>
+                            <span className="font-bold block leading-tight">{v.full_name}</span>
+                            <span className={`text-[10px] font-mono block ${isCurrentVoter ? 'text-amber-300' : 'text-slate-500'}`}>
+                              {v.college_registration_number} {v.has_voted ? '• ✓ Voted' : '• Ready'}
+                            </span>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
             </div>
 

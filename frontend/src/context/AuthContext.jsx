@@ -216,6 +216,55 @@ export const AuthProvider = ({ children }) => {
     return await switchToRole(nextRole);
   };
 
+  const switchVoterProfile = async (voterIdOrEmail) => {
+    setLoading(true);
+    try {
+      const payload = typeof voterIdOrEmail === 'number'
+        ? { user_id: voterIdOrEmail }
+        : { email: voterIdOrEmail };
+      const res = await api.post('/auth/switch-voter', payload);
+      if (res.success && res.user) {
+        if (res.token) {
+          localStorage.setItem(TOKEN_KEY, res.token);
+        }
+        persistUser(res.user);
+        if (res.voterApplication) {
+          setVoterApplication(res.voterApplication);
+        }
+        return res;
+      }
+      throw new Error(res.message || 'Unable to switch voter profile.');
+    } catch (err) {
+      setError(err.message);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const createAndSwitchVoter = async (voterData) => {
+    setLoading(true);
+    try {
+      const res = await api.post('/voters/create', voterData);
+      if (res.success && res.user) {
+        if (res.token) {
+          localStorage.setItem(TOKEN_KEY, res.token);
+        }
+        persistUser(res.user);
+        if (res.voterApplication) {
+          setVoterApplication(res.voterApplication);
+        }
+        return res;
+      }
+      throw new Error(res.message || 'Unable to create voter.');
+    } catch (err) {
+      setError(err.message);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -230,6 +279,8 @@ export const AuthProvider = ({ children }) => {
         switchAccount,
         switchToRole,
         cycleToNextRole,
+        switchVoterProfile,
+        createAndSwitchVoter,
         ROLE_DEFAULT_CREDENTIALS,
         refreshUser: fetchCurrentUser,
       }}
