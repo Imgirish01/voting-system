@@ -26,10 +26,11 @@ const BiometricAuthModal = ({
   onClose,
   onSuccess,
   defaultRole = 'VOTER',
+  defaultMode = 'FINGERPRINT',
   targetUser = null,
   purpose = 'LOGIN', // 'LOGIN' | 'VOTE_VERIFY' | 'CARD_VERIFY'
 }) => {
-  const [mode, setMode] = useState('FINGERPRINT'); // 'FINGERPRINT' | 'FACE' | 'WEBAUTHN'
+  const [mode, setMode] = useState(defaultMode); // 'FINGERPRINT' | 'FACE' | 'WEBAUTHN'
   const [selectedRole, setSelectedRole] = useState(defaultRole);
   const [customEmail, setCustomEmail] = useState('');
   const [scanning, setScanning] = useState(false);
@@ -48,6 +49,17 @@ const BiometricAuthModal = ({
   useEffect(() => {
     checkPlatformBiometrics().then((avail) => setWebAuthnAvailable(avail));
   }, []);
+
+  // Sync role and mode when modal opens
+  useEffect(() => {
+    if (isOpen) {
+      setSelectedRole(defaultRole);
+      setMode(defaultMode);
+      if (defaultMode === 'FACE') {
+        startCamera();
+      }
+    }
+  }, [isOpen, defaultRole, defaultMode]);
 
   // Reset state when modal opens
   useEffect(() => {

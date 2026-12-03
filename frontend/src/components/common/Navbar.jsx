@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import BiometricAuthModal from '../auth/BiometricAuthModal';
 import {
   Vote,
   UserCheck,
@@ -15,15 +16,33 @@ import {
   BarChart3,
   HelpCircle,
   Repeat,
+  Fingerprint,
 } from 'lucide-react';
 
 const Navbar = () => {
-  const { user, logout, switchToRole, cycleToNextRole } = useAuth();
+  const { user, logout, switchToRole, cycleToNextRole, loginWithBiometrics } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [switching, setSwitching] = useState(false);
+  const [showBiometricModal, setShowBiometricModal] = useState(false);
+
+  const handleBiometricSuccess = async (bioData) => {
+    setShowBiometricModal(false);
+    setSwitching(true);
+    try {
+      const res = await loginWithBiometrics(bioData);
+      const role = res.user?.role || bioData.role;
+      if (role === 'ADMIN') navigate('/admin/dashboard');
+      else if (role === 'CANDIDATE') navigate('/candidate/dashboard');
+      else navigate('/voter/dashboard');
+    } catch (err) {
+      console.error('Biometric login error', err);
+    } finally {
+      setSwitching(false);
+    }
+  };
 
   const handleLogout = async () => {
     await logout();
@@ -215,58 +234,92 @@ const Navbar = () => {
             </div>
           </div>
 
-          {/* User Profile Dropdown */}
+          {/* User Profile Dropdown + Biometric Trigger on Login Side */}
           {user ? (
-            <div className="relative ml-1">
+            <div className="flex items-center space-x-1.5 ml-1">
               <button
-                onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                className="flex items-center space-x-2 bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-md border border-slate-700 text-xs font-medium"
+                type="button"
+                onClick={() => setShowBiometricModal(true)}
+                disabled={switching}
+                className="flex items-center space-x-1 px-2.5 py-1.5 rounded-md text-xs font-bold bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-amber-300 transition-all cursor-pointer active:scale-95"
+                title="Biometric Sign-In / Identity Verification"
               >
-                <div className="w-6 h-6 rounded-full bg-amber-500 text-slate-950 font-bold flex items-center justify-center text-xs">
-                  {user.full_name ? user.full_name.charAt(0).toUpperCase() : 'U'}
-                </div>
-                <div className="flex flex-col text-left">
-                  <span className="text-xs font-semibold leading-tight max-w-[120px] truncate text-white">
-                    {user.full_name}
-                  </span>
-                  <span className="text-[10px] text-amber-400 font-bold leading-tight">
-                    {user.role}
-                  </span>
-                </div>
-                <ChevronDown className="w-3 h-3 text-slate-400" />
+                <Fingerprint className="w-4 h-4 text-amber-400" />
+                <span className="hidden xl:inline">Biometric</span>
               </button>
 
-              {userDropdownOpen && (
-                <div className="absolute right-0 mt-2 w-56 bg-white text-slate-800 rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
-                  <div className="px-4 py-2 border-b border-slate-100">
-                    <p className="text-[10px] text-slate-400 uppercase font-bold">Currently Signed In</p>
-                    <p className="text-xs font-bold text-slate-900 truncate">{user.full_name}</p>
-                    <span className="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300">
-                      {user.role} PANEL
+              <div className="relative">
+                <button
+                  onClick={() => setUserDropdownOpen(!userDropdownOpen)}
+                  className="flex items-center space-x-2 bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-md border border-slate-700 text-xs font-medium"
+                >
+                  <div className="w-6 h-6 rounded-full bg-amber-500 text-slate-950 font-bold flex items-center justify-center text-xs">
+                    {user.full_name ? user.full_name.charAt(0).toUpperCase() : 'U'}
+                  </div>
+                  <div className="flex flex-col text-left">
+                    <span className="text-xs font-semibold leading-tight max-w-[120px] truncate text-white">
+                      {user.full_name}
+                    </span>
+                    <span className="text-[10px] text-amber-400 font-bold leading-tight">
+                      {user.role}
                     </span>
                   </div>
+                  <ChevronDown className="w-3 h-3 text-slate-400" />
+                </button>
 
-                  <Link
-                    to={getDashboardLink()}
-                    onClick={() => setUserDropdownOpen(false)}
-                    className="flex items-center px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                  >
-                    <Shield className="w-3.5 h-3.5 mr-2 text-blue-900" />
-                    Open {user.role} Dashboard
-                  </Link>
+                {userDropdownOpen && (
+                  <div className="absolute right-0 mt-2 w-56 bg-white text-slate-800 rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+                    <div className="px-4 py-2 border-b border-slate-100">
+                      <p className="text-[10px] text-slate-400 uppercase font-bold">Currently Signed In</p>
+                      <p className="text-xs font-bold text-slate-900 truncate">{user.full_name}</p>
+                      <span className="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300">
+                        {user.role} PANEL
+                      </span>
+                    </div>
 
-                  <button
-                    onClick={handleLogout}
-                    className="w-full text-left flex items-center px-4 py-2 text-xs text-red-600 hover:bg-red-50 font-bold border-t border-slate-100"
-                  >
-                    <LogOut className="w-3.5 h-3.5 mr-2" />
-                    Sign Out
-                  </button>
-                </div>
-              )}
+                    <Link
+                      to={getDashboardLink()}
+                      onClick={() => setUserDropdownOpen(false)}
+                      className="flex items-center px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    >
+                      <Shield className="w-3.5 h-3.5 mr-2 text-blue-900" />
+                      Open {user.role} Dashboard
+                    </Link>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setUserDropdownOpen(false);
+                        setShowBiometricModal(true);
+                      }}
+                      className="w-full text-left flex items-center px-4 py-2 text-xs font-semibold text-amber-700 hover:bg-amber-50"
+                    >
+                      <Fingerprint className="w-3.5 h-3.5 mr-2 text-amber-600" />
+                      Biometric Switch / Verify
+                    </button>
+
+                    <button
+                      onClick={handleLogout}
+                      className="w-full text-left flex items-center px-4 py-2 text-xs text-red-600 hover:bg-red-50 font-bold border-t border-slate-100"
+                    >
+                      <LogOut className="w-3.5 h-3.5 mr-2" />
+                      Sign Out
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           ) : (
             <div className="flex items-center space-x-2 ml-2">
+              <button
+                type="button"
+                onClick={() => setShowBiometricModal(true)}
+                className="flex items-center space-x-1 px-3 py-1.5 rounded-md text-xs font-bold bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-amber-300 transition-all cursor-pointer"
+                title="Sign In with Fingerprint, Face Scan, or Passkey"
+              >
+                <Fingerprint className="w-3.5 h-3.5 text-amber-400" />
+                <span>Biometric</span>
+              </button>
               <Link
                 to="/login"
                 className="flex items-center space-x-1 px-3 py-1.5 rounded-md text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300"
@@ -315,7 +368,7 @@ const Navbar = () => {
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+          {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="md:hidden bg-[#051C34] border-t border-slate-700 px-4 pt-3 pb-4 space-y-2">
           {/* Prominent Mobile Voting Button */}
@@ -326,6 +379,18 @@ const Navbar = () => {
           >
             <Vote className="w-4 h-4" />
             <span>CAST REAL VOTE ON EVM (मतदान करें) ➔</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              setShowBiometricModal(true);
+            }}
+            className="w-full py-2 px-3 rounded-lg text-xs font-bold bg-amber-500/20 border border-amber-400/50 text-amber-300 flex items-center justify-center space-x-2"
+          >
+            <Fingerprint className="w-4 h-4 text-amber-400" />
+            <span>BIOMETRIC LOGIN (TOUCH / FACE)</span>
           </button>
 
           <Link to="/" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 text-sm text-slate-200">
@@ -369,6 +434,14 @@ const Navbar = () => {
           )}
         </div>
       )}
+      {/* Statutory Biometric Auth Modal */}
+      <BiometricAuthModal
+        isOpen={showBiometricModal}
+        onClose={() => setShowBiometricModal(false)}
+        onSuccess={handleBiometricSuccess}
+        defaultRole={user?.role || 'VOTER'}
+        purpose="LOGIN"
+      />
     </header>
   );
 };

@@ -4,6 +4,7 @@ import MainLayout from '../../layouts/MainLayout';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../services/api';
 import StatusBadge from '../../components/common/StatusBadge';
+import BiometricAuthModal from '../../components/auth/BiometricAuthModal';
 import {
   Vote,
   UserCheck,
@@ -18,13 +19,72 @@ import {
   Sparkles,
   Fingerprint,
   ScanFace,
+  Laptop,
+  Lock,
+  Mail,
+  LogIn,
+  AlertCircle,
 } from 'lucide-react';
 
 const LandingPage = () => {
-  const { user, switchToRole } = useAuth();
+  const { user, login, loginWithBiometrics, switchToRole } = useAuth();
   const navigate = useNavigate();
   const [elections, setElections] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  // Front Dashboard Login & Biometric Panel State
+  const [selectedLoginRole, setSelectedLoginRole] = useState('VOTER');
+  const [showBiometricModal, setShowBiometricModal] = useState(false);
+  const [bioDefaultMode, setBioDefaultMode] = useState('FINGERPRINT');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loginError, setLoginError] = useState('');
+  const [loginLoading, setLoginLoading] = useState(false);
+
+  const navigateByRole = (role) => {
+    if (role === 'ADMIN') {
+      navigate('/admin/dashboard');
+    } else if (role === 'CANDIDATE') {
+      navigate('/candidate/dashboard');
+    } else {
+      navigate('/voter/dashboard');
+    }
+  };
+
+  const handleOpenBiometric = (role = selectedLoginRole, mode = 'FINGERPRINT') => {
+    setSelectedLoginRole(role);
+    setBioDefaultMode(mode);
+    setLoginError('');
+    setShowBiometricModal(true);
+  };
+
+  const handleBiometricSuccess = async (bioData) => {
+    setShowBiometricModal(false);
+    setLoginError('');
+    setLoginLoading(true);
+    try {
+      const res = await loginWithBiometrics(bioData);
+      navigateByRole(res.user?.role || bioData.role);
+    } catch (err) {
+      setLoginError(err.message || 'Biometric authentication failed. Please try again.');
+    } finally {
+      setLoginLoading(false);
+    }
+  };
+
+  const handleInlineLogin = async (e) => {
+    e.preventDefault();
+    setLoginError('');
+    setLoginLoading(true);
+    try {
+      const res = await login(email, password);
+      navigateByRole(res.user?.role);
+    } catch (err) {
+      setLoginError(err.message || 'Invalid email or password.');
+    } finally {
+      setLoginLoading(false);
+    }
+  };
 
   const handleVoteNowDirect = async () => {
     if (user && user.role === 'VOTER' && user.account_status === 'APPROVED') {
@@ -60,97 +120,255 @@ const LandingPage = () => {
   return (
     <MainLayout>
       <div className="space-y-10">
-        {/* Hero Section */}
-        <div className="relative rounded-2xl bg-gradient-to-r from-[#041830] via-[#082545] to-[#0D3866] text-white p-6 sm:p-10 lg:p-12 shadow-xl border-b-4 border-amber-500 overflow-hidden">
+        {/* Hero Section with Front-Dashboard Biometric & Portal Login Side */}
+        <div className="relative rounded-2xl bg-gradient-to-br from-[#041830] via-[#082545] to-[#0D3866] text-white p-6 sm:p-8 lg:p-10 shadow-xl border-b-4 border-amber-500 overflow-hidden">
           <div className="absolute right-[-60px] top-[-60px] w-96 h-96 rounded-full border-[16px] border-white/5 pointer-events-none flex items-center justify-center">
             <div className="w-64 h-64 rounded-full border-[8px] border-white/5"></div>
           </div>
 
-          <div className="relative z-10 max-w-3xl space-y-4">
-            <div className="inline-flex items-center space-x-2 bg-amber-500/20 text-amber-300 px-3 py-1 rounded-full text-xs font-bold border border-amber-400/30">
-              <Shield className="w-3.5 h-3.5" />
-              <span>OFFICIAL E-VOTERS • 2026-27</span>
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            {/* Left Side: Hero Branding, Voting CTA & Overview */}
+            <div className="lg:col-span-7 space-y-4">
+              <div className="inline-flex items-center space-x-2 bg-amber-500/20 text-amber-300 px-3 py-1 rounded-full text-xs font-bold border border-amber-400/30">
+                <Shield className="w-3.5 h-3.5" />
+                <span>OFFICIAL E-VOTERS • 2026-27</span>
+              </div>
+
+              <h1 className="text-2xl sm:text-4xl lg:text-[2.6rem] font-extrabold tracking-tight leading-tight">
+                A Blockchain-Based Framework for Transparent and Tamper-Proof Online Elections
+              </h1>
+
+              <p className="text-sm sm:text-base text-slate-200 leading-relaxed max-w-2xl">
+                An institutional voting portal engineered with cryptographic integrity, secret ballot anonymization, biometric verification, and immutable audit trails for free, fair, and verifiable campus elections.
+              </p>
+
+              {/* Quick Call to Action Buttons */}
+              <div className="pt-3 flex flex-wrap items-center gap-3">
+                {/* PRIMARY STATUTORY CAST VOTE BUTTON FOR ALL USERS */}
+                <button
+                  type="button"
+                  onClick={handleVoteNowDirect}
+                  className="px-5 py-3.5 bg-gradient-to-r from-emerald-500 via-emerald-400 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black rounded-xl shadow-xl shadow-emerald-500/30 hover:shadow-2xl transition-all flex items-center space-x-2 text-sm cursor-pointer ring-4 ring-emerald-300/40 active:scale-95"
+                >
+                  <span className="relative flex h-2.5 w-2.5">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-slate-900 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-slate-950"></span>
+                  </span>
+                  <Vote className="w-5 h-5 text-slate-950" />
+                  <span>CAST YOUR VOTE NOW (EVM) ➔</span>
+                </button>
+
+                {user && (
+                  <Link
+                    to={user.role === 'ADMIN' ? '/admin/dashboard' : user.role === 'CANDIDATE' ? '/candidate/dashboard' : '/voter/digital-epic'}
+                    className="px-4 py-3 bg-white/10 hover:bg-white/20 text-white font-bold rounded-lg border border-white/30 transition-all flex items-center space-x-2 text-xs sm:text-sm backdrop-blur-xs"
+                  >
+                    {user.role === 'ADMIN' ? (
+                      <Shield className="w-4 h-4 text-amber-400" />
+                    ) : user.role === 'CANDIDATE' ? (
+                      <Award className="w-4 h-4 text-amber-400" />
+                    ) : (
+                      <UserCheck className="w-4 h-4 text-emerald-400" />
+                    )}
+                    <span>
+                      {user.role === 'ADMIN'
+                        ? 'Chief Officer Dashboard'
+                        : user.role === 'CANDIDATE'
+                        ? 'Candidate Dashboard'
+                        : 'My E-EPIC Voter Card'}
+                    </span>
+                  </Link>
+                )}
+
+                <Link
+                  to="/results"
+                  className="px-4 py-3 bg-emerald-700/80 hover:bg-emerald-700 text-white font-bold rounded-lg transition-all flex items-center space-x-2 text-xs sm:text-sm"
+                >
+                  <BarChart3 className="w-4 h-4" />
+                  <span>Certified Results</span>
+                </Link>
+              </div>
             </div>
 
-            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
-              A Blockchain-Based Framework for Transparent and Tamper-Proof Online Elections
-            </h1>
+            {/* Right Side: Front-Dashboard Biometric & Portal Login Side */}
+            <div className="lg:col-span-5">
+              <div className="bg-slate-950/85 backdrop-blur-md rounded-2xl border-2 border-amber-500/80 shadow-2xl overflow-hidden">
+                <div className="eci-tricolor-bar w-full"></div>
 
-            <p className="text-sm sm:text-base text-slate-200 leading-relaxed max-w-2xl">
-              An institutional voting portal engineered with cryptographic integrity, secret ballot anonymization, and immutable audit trails for free, fair, and verifiable campus elections.
-            </p>
+                {/* Login Card Header */}
+                <div className="px-5 py-3.5 bg-[#061c36] border-b border-amber-500/40 flex items-center justify-between">
+                  <div className="flex items-center space-x-2.5">
+                    <div className="w-8 h-8 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center shadow">
+                      <Fingerprint className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-bold text-amber-400 uppercase tracking-widest">
+                        बायोमेट्रिक लॉगिन • BIOMETRIC ACCESS
+                      </p>
+                      <h2 className="text-sm font-extrabold text-white tracking-tight">
+                        Portal Login & Biometric Verification
+                      </h2>
+                    </div>
+                  </div>
+                  <span className="text-[9px] bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 px-2 py-0.5 rounded-full font-mono font-bold">
+                    LIVE
+                  </span>
+                </div>
 
-            {/* Quick Call to Action Buttons */}
-            <div className="pt-4 flex flex-wrap items-center gap-3">
-              {/* PRIMARY STATUTORY CAST VOTE BUTTON FOR ALL USERS */}
-              <button
-                type="button"
-                onClick={handleVoteNowDirect}
-                className="px-6 py-3.5 bg-gradient-to-r from-emerald-500 via-emerald-400 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black rounded-xl shadow-xl shadow-emerald-500/30 hover:shadow-2xl transition-all flex items-center space-x-2.5 text-sm sm:text-base cursor-pointer ring-4 ring-emerald-300/40 active:scale-95"
-              >
-                <span className="relative flex h-3 w-3">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-slate-900 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-3 w-3 bg-slate-950"></span>
-                </span>
-                <Vote className="w-5 h-5 text-slate-950" />
-                <span>CAST YOUR VOTE NOW (EVM BALLOT) ➔</span>
-              </button>
+                <div className="p-4 sm:p-5 space-y-3.5">
+                  {/* Active Session Indicator if already logged in */}
+                  {user && (
+                    <div className="px-3 py-2 rounded-lg bg-blue-900/50 border border-blue-400/40 flex items-center justify-between text-[11px]">
+                      <div className="min-w-0 pr-2">
+                        <span className="text-slate-300">Signed in: </span>
+                        <strong className="text-white truncate">{user.full_name}</strong>
+                        <span className="ml-1.5 px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold text-[9px]">
+                          {user.role}
+                        </span>
+                      </div>
+                      <Link
+                        to={user.role === 'ADMIN' ? '/admin/dashboard' : user.role === 'CANDIDATE' ? '/candidate/dashboard' : '/voter/dashboard'}
+                        className="text-amber-400 hover:text-amber-300 font-bold flex-shrink-0 underline"
+                      >
+                        Dashboard →
+                      </Link>
+                    </div>
+                  )}
 
-              {user ? (
-                user.role === 'VOTER' ? (
-                  <>
-                    <Link
-                      to="/voter/digital-epic"
-                      className="px-5 py-3 bg-white/10 hover:bg-white/20 text-white font-bold rounded-lg border border-white/30 transition-all flex items-center space-x-2 text-sm backdrop-blur-xs"
+                  {loginError && (
+                    <div className="p-2.5 rounded-lg bg-red-500/20 border border-red-400/50 text-red-200 text-xs flex items-start space-x-2">
+                      <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5 text-red-300" />
+                      <span>{loginError}</span>
+                    </div>
+                  )}
+
+                  {/* Select Profile Role for Biometric Login */}
+                  <div className="space-y-1.5">
+                    <p className="text-[10px] font-bold text-slate-300 uppercase tracking-wider">
+                      Select Role for Biometric Sign-In:
+                    </p>
+                    <div className="grid grid-cols-3 gap-1.5 text-[11px]">
+                      {[
+                        { role: 'VOTER', label: '🗳️ Voter', sub: 'Elector' },
+                        { role: 'ADMIN', label: '🛡️ Admin', sub: 'CEO Desk' },
+                        { role: 'CANDIDATE', label: '🎯 Candidate', sub: 'Nominee' },
+                      ].map((item) => {
+                        const active = selectedLoginRole === item.role;
+                        return (
+                          <button
+                            key={item.role}
+                            type="button"
+                            disabled={loginLoading}
+                            onClick={() => setSelectedLoginRole(item.role)}
+                            className={`p-2 rounded-lg border text-left transition-all cursor-pointer ${
+                              active
+                                ? 'bg-amber-500/20 border-amber-400 text-white shadow-sm'
+                                : 'bg-slate-900/70 border-slate-700 text-slate-300 hover:border-slate-500'
+                            }`}
+                          >
+                            <span className="font-bold block">{item.label}</span>
+                            <span className="text-[9px] text-slate-400 block">{item.sub}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Primary Biometric Sign-In Action */}
+                  <div className="space-y-2">
+                    <button
+                      type="button"
+                      disabled={loginLoading}
+                      onClick={() => handleOpenBiometric(selectedLoginRole, 'FINGERPRINT')}
+                      className="w-full py-2.5 px-4 bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black rounded-xl shadow-lg shadow-amber-500/20 transition-all flex items-center justify-center space-x-2 text-xs cursor-pointer active:scale-98"
                     >
-                      <UserCheck className="w-4 h-4 text-emerald-400" />
-                      <span>My E-EPIC Voter Card</span>
-                    </Link>
-                  </>
-                ) : user.role === 'ADMIN' ? (
-                  <>
-                    <Link
-                      to="/admin/dashboard"
-                      className="px-5 py-3 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-lg border border-blue-500/40 transition-all flex items-center space-x-2 text-sm"
-                    >
-                      <Shield className="w-4 h-4 text-amber-400" />
-                      <span>Chief Officer Dashboard</span>
-                    </Link>
-                  </>
-                ) : (
-                  <Link
-                    to="/candidate/dashboard"
-                    className="px-5 py-3 bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold rounded-lg shadow-lg hover:shadow-xl transition-all flex items-center space-x-2 text-sm"
-                  >
-                    <Award className="w-4 h-4" />
-                    <span>Candidate Dashboard</span>
-                  </Link>
-                )
-              ) : (
-                <>
-                  <Link
-                    to="/register"
-                    className="px-5 py-3 bg-white/10 hover:bg-white/20 text-white font-bold rounded-lg border border-white/30 transition-all flex items-center space-x-2 text-sm backdrop-blur-xs"
-                  >
-                    <UserCheck className="w-4 h-4 text-amber-300" />
-                    <span>Register (Form 6-C)</span>
-                  </Link>
-                  <Link
-                    to="/login"
-                    className="px-5 py-3 bg-white/10 hover:bg-white/20 text-white font-bold rounded-lg border border-white/30 transition-all flex items-center space-x-2 text-sm backdrop-blur-xs"
-                  >
-                    <span>Portal Login</span>
-                  </Link>
-                </>
-              )}
+                      <Fingerprint className="w-4 h-4 text-slate-950" />
+                      <span>
+                        {loginLoading ? 'AUTHENTICATING...' : `BIOMETRIC LOGIN (${selectedLoginRole})`}
+                      </span>
+                      <Sparkles className="w-3.5 h-3.5 text-blue-950" />
+                    </button>
 
-              <Link
-                to="/results"
-                className="px-5 py-3 bg-emerald-700/80 hover:bg-emerald-700 text-white font-bold rounded-lg transition-all flex items-center space-x-2 text-sm"
-              >
-                <BarChart3 className="w-4 h-4" />
-                <span>View Certified Results</span>
-              </Link>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        disabled={loginLoading}
+                        onClick={() => handleOpenBiometric(selectedLoginRole, 'FACE')}
+                        className="py-2 px-3 bg-slate-800/90 hover:bg-slate-700 border border-slate-600 rounded-lg text-[11px] font-bold text-slate-200 flex items-center justify-center space-x-1.5 transition-all cursor-pointer"
+                      >
+                        <ScanFace className="w-3.5 h-3.5 text-cyan-400" />
+                        <span>Face Scan</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={loginLoading}
+                        onClick={() => handleOpenBiometric(selectedLoginRole, 'WEBAUTHN')}
+                        className="py-2 px-3 bg-slate-800/90 hover:bg-slate-700 border border-slate-600 rounded-lg text-[11px] font-bold text-slate-200 flex items-center justify-center space-x-1.5 transition-all cursor-pointer"
+                      >
+                        <Laptop className="w-3.5 h-3.5 text-amber-400" />
+                        <span>Passkey / Hello</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="relative flex py-0.5 items-center">
+                    <div className="flex-grow border-t border-slate-700/80"></div>
+                    <span className="flex-shrink mx-2.5 text-slate-400 text-[9px] uppercase font-bold tracking-wider">
+                      Or use credentials
+                    </span>
+                    <div className="flex-grow border-t border-slate-700/80"></div>
+                  </div>
+
+                  {/* Compact Inline Email & Password Login */}
+                  <form onSubmit={handleInlineLogin} className="space-y-2">
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                        <Mail className="w-3.5 h-3.5" />
+                      </div>
+                      <input
+                        type="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="College Email (e.g. aarav.sharma@college.edu)"
+                        className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-900/90 border border-slate-700 rounded-lg text-white placeholder-slate-400 focus:ring-2 focus:ring-amber-400 outline-none"
+                      />
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="relative flex-1">
+                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                          <Lock className="w-3.5 h-3.5" />
+                        </div>
+                        <input
+                          type="password"
+                          required
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          placeholder="Password"
+                          className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-900/90 border border-slate-700 rounded-lg text-white placeholder-slate-400 focus:ring-2 focus:ring-amber-400 outline-none"
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        disabled={loginLoading}
+                        className="px-3.5 py-1.5 bg-blue-700 hover:bg-blue-600 text-white font-bold rounded-lg text-xs flex items-center space-x-1 transition-colors cursor-pointer flex-shrink-0"
+                      >
+                        <LogIn className="w-3.5 h-3.5" />
+                        <span>Login</span>
+                      </button>
+                    </div>
+                  </form>
+
+                  <div className="flex items-center justify-between text-[10px] text-slate-400 pt-0.5">
+                    <Link to="/register" className="text-amber-400 hover:text-amber-300 font-semibold underline">
+                      New Student? Register (Form 6-C)
+                    </Link>
+                    <Link to="/login" className="text-slate-300 hover:text-white underline">
+                      Full Login Page →
+                    </Link>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -271,13 +489,14 @@ const LandingPage = () => {
             </div>
 
             <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
-              <Link
-                to="/login"
-                className="w-full sm:w-auto px-5 py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-lg shadow-md transition-all flex items-center justify-center space-x-2 text-xs"
+              <button
+                type="button"
+                onClick={() => handleOpenBiometric(selectedLoginRole, 'FINGERPRINT')}
+                className="w-full sm:w-auto px-5 py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-lg shadow-md transition-all flex items-center justify-center space-x-2 text-xs cursor-pointer"
               >
                 <Fingerprint className="w-4 h-4" />
                 <span>Launch Biometric Login</span>
-              </Link>
+              </button>
               <Link
                 to="/about"
                 className="w-full sm:w-auto px-4 py-3 bg-white/10 hover:bg-white/20 text-white font-bold rounded-lg border border-white/20 transition-all flex items-center justify-center space-x-1.5 text-xs backdrop-blur-xs"
@@ -395,6 +614,16 @@ const LandingPage = () => {
           </div>
         </div>
       </div>
+
+      {/* Front Dashboard Statutory Biometric Authentication Modal */}
+      <BiometricAuthModal
+        isOpen={showBiometricModal}
+        onClose={() => setShowBiometricModal(false)}
+        onSuccess={handleBiometricSuccess}
+        defaultRole={selectedLoginRole}
+        defaultMode={bioDefaultMode}
+        purpose="LOGIN"
+      />
     </MainLayout>
   );
 };
