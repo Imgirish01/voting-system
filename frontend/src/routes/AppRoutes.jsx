@@ -17,6 +17,7 @@ import VoterVerificationPage from '../pages/admin/VoterVerificationPage';
 import CandidateReviewPage from '../pages/admin/CandidateReviewPage';
 import AdminResultsPage from '../pages/admin/AdminResultsPage';
 import AuditLogsPage from '../pages/admin/AuditLogsPage';
+import DatabasePage from '../pages/admin/DatabasePage';
 
 // Voter Pages
 import VoterDashboard from '../pages/voter/VoterDashboard';
@@ -97,6 +98,14 @@ const AppRoutes = () => {
         element={
           <ProtectedRoute allowedRoles={['ADMIN']}>
             <AuditLogsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/database"
+        element={
+          <ProtectedRoute allowedRoles={['ADMIN']}>
+            <DatabasePage />
           </ProtectedRoute>
         }
       />

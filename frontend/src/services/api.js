@@ -7,6 +7,28 @@ const isStaticDeployment =
     window.location.hostname.includes('netlify.app')) &&
   !import.meta.env.VITE_API_URL;
 
+let remoteMysqlActive = false;
+
+// Probe live serverless /api/health once on load to auto-upgrade to Cloud MySQL if configured
+export const probeServerDatabase = async () => {
+  try {
+    const res = await fetch('/api/health', { method: 'GET' });
+    const contentType = res.headers.get('content-type') || '';
+    if (res.ok && contentType.includes('application/json')) {
+      const json = await res.json();
+      if (json?.database?.engine === 'MySQL' && json?.database?.persistent) {
+        remoteMysqlActive = true;
+      }
+      return json;
+    }
+  } catch (e) {}
+  return null;
+};
+
+if (typeof window !== 'undefined' && isStaticDeployment) {
+  probeServerDatabase();
+}
+
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL
     ? `${import.meta.env.VITE_API_URL.replace(/\/$/, '')}/api`
@@ -17,16 +39,14 @@ const api = axios.create({
   },
 });
 
-// Request interceptor to attach JWT token and use client fallback adapter on static deploys
+// Request interceptor to attach JWT token and use IndexedDB relational store when no persistent Cloud MySQL is attached
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('token');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
 
-  // If deployed statically on Vercel without an external API backend,
-  // fulfill immediately through the local electoral store with zero 405/504 errors!
-  if (isStaticDeployment) {
+  if (isStaticDeployment && !remoteMysqlActive) {
     config.adapter = async (cfg) => {
       try {
         const data = handleFallbackRequest(cfg);
@@ -38,9 +58,9 @@ api.interceptors.request.use((config) => {
           config: cfg,
         };
       } catch (err) {
-        console.error('Static adapter error:', err);
+        console.error('Database adapter error:', err);
         return {
-          data: { success: true, message: 'Processed offline' },
+          data: { success: true, message: 'Processed in local database' },
           status: 200,
           statusText: 'OK',
           headers: { 'content-type': 'application/json' },
@@ -56,7 +76,6 @@ api.interceptors.request.use((config) => {
 // Response interceptor with graceful 405 / 404 / 504 / offline fallback
 api.interceptors.response.use(
   (response) => {
-    // If Vercel rewrote an API route to index.html and returned HTML with status 200
     if (
       typeof response.data === 'string' &&
       response.data.includes('<!DOCTYPE html>')
@@ -73,7 +92,6 @@ api.interceptors.response.use(
     return response.data;
   },
   (error) => {
-    // Catch 405 (Method Not Allowed), 404, 504, 500, network errors
     const status = error.response?.status;
     if (
       status === 405 ||

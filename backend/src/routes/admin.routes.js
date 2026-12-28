@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const adminController = require('../controllers/admin.controller');
 const electionController = require('../controllers/election.controller');
+const databaseController = require('../controllers/database.controller');
 const authenticate = require('../middleware/authenticate');
 const authorizeRole = require('../middleware/authorizeRole');
 const db = require('../config/database');
@@ -47,6 +48,13 @@ router.get('/elections/:id/results', electionController.getElectionResults);
 
 // Audit logs
 router.get('/audit-logs', adminController.getAuditLogs);
+
+// Database Explorer & Management
+router.get('/database', databaseController.getDatabaseExplorer);
+router.post('/database/records', databaseController.insertRecord);
+router.delete('/database/records/:table/:id', databaseController.deleteRecord);
+router.get('/database/export', databaseController.exportDatabase);
+router.post('/database/reset', databaseController.resetDatabase);
 
 module.exports = router;
 

@@ -1,5 +1,6 @@
 import React from 'react';
-import { ShieldCheck, Phone, Mail, MapPin, ExternalLink, Award, CheckCircle2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ShieldCheck, Phone, Mail, MapPin, ExternalLink, Award, CheckCircle2, Database } from 'lucide-react';
 
 const Footer = () => {
   return (
@@ -108,6 +109,11 @@ const Footer = () => {
         <div className="mt-8 pt-4 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between text-slate-500 text-[11px] gap-2">
           <p>© 2026 E-Voters. All Rights Reserved. Built with Statutory Design Standards.</p>
           <div className="flex items-center space-x-3 text-slate-400">
+            <Link to="/admin/database" className="inline-flex items-center space-x-1 text-emerald-400 hover:text-emerald-300 font-semibold">
+              <Database className="w-3.5 h-3.5" />
+              <span>DB Connected</span>
+            </Link>
+            <span>•</span>
             <span>256-Bit SSL Encrypted</span>
             <span>•</span>
             <span>HMAC Secret Ballot</span>

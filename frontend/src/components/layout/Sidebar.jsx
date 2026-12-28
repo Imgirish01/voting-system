@@ -16,6 +16,7 @@ import {
   CheckCircle,
   HelpCircle,
   Repeat,
+  Database,
 } from 'lucide-react';
 
 const Sidebar = () => {
@@ -34,6 +35,7 @@ const Sidebar = () => {
     { to: '/admin/candidate-applications', icon: Users, label: 'Candidate Nominations (2-B)' },
     { to: '/admin/results', icon: Award, label: 'Results & Certification' },
     { to: '/admin/audit-logs', icon: History, label: 'Audit & Integrity Logs' },
+    { to: '/admin/database', icon: Database, label: 'Database Explorer' },
   ];
 
   const voterLinks = [

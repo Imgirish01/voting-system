@@ -9,6 +9,8 @@ const voterRoutes = require('./routes/voter.routes');
 const candidateRoutes = require('./routes/candidate.routes');
 const electionRoutes = require('./routes/election.routes');
 const authController = require('./controllers/auth.controller');
+const databaseController = require('./controllers/database.controller');
+const db = require('./config/database');
 
 const app = express();
 
@@ -37,14 +39,28 @@ app.use(cookieParser());
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// Health Check (supports both /api/health and /health)
-app.get(['/api/health', '/health'], (req, res) => {
-  res.json({
-    status: 'ONLINE',
-    service: 'E-Voters API Portal',
-    timestamp: new Date().toISOString(),
-  });
+// Health Check & Live Database Telemetry (supports both /api/health and /health)
+app.get(['/api/health', '/health'], async (req, res) => {
+  try {
+    const dbStatus = await db.getDatabaseStatus();
+    res.json({
+      status: 'ONLINE',
+      service: 'E-Voters API Portal',
+      database: dbStatus,
+      timestamp: new Date().toISOString(),
+    });
+  } catch (err) {
+    res.json({
+      status: 'ONLINE',
+      service: 'E-Voters API Portal',
+      database: { engine: 'FALLBACK', connected: false, error: err.message },
+      timestamp: new Date().toISOString(),
+    });
+  }
 });
+
+// Public lightweight database status endpoint
+app.get(['/api/database/status', '/database/status'], databaseController.getStatus);
 
 // Mount Routes (support both /api/* and direct routes for Vercel rewrites)
 app.use(['/api/auth', '/auth'], authRoutes);

@@ -8,6 +8,14 @@ const logger = require('../utils/logger');
 let pool = null;
 let isUsingFallback = false;
 let fileStore = null;
+let initPromise = null;
+let activeDbMeta = {
+  engine: 'INITIALIZING',
+  host: '127.0.0.1',
+  database: 'college_voting_db',
+  connected: false,
+  persistent: true,
+};
 
 const getStorePath = () => {
   if (process.env.VERCEL) {
@@ -1038,6 +1046,250 @@ const executeFallbackQuery = async (sql, params = []) => {
   return [{ affectedRows: 0 }];
 };
 
+const ALL_TABLES = [
+  'departments',
+  'users',
+  'voter_applications',
+  'elections',
+  'election_positions',
+  'candidate_applications',
+  'voter_participations',
+  'votes',
+  'election_results',
+  'notifications',
+  'audit_logs',
+];
+
+const parseMysqlConnectionConfig = () => {
+  const connUrl = process.env.DATABASE_URL || process.env.MYSQL_URL || process.env.MYSQL_PUBLIC_URL;
+  if (connUrl && /^mysql/i.test(connUrl)) {
+    try {
+      const parsed = new URL(connUrl);
+      const isLocal = ['127.0.0.1', 'localhost'].includes(parsed.hostname);
+      const sslRequired =
+        !isLocal ||
+        parsed.searchParams.get('ssl-mode') === 'REQUIRED' ||
+        parsed.searchParams.get('ssl') === 'true';
+      return {
+        host: parsed.hostname,
+        port: parseInt(parsed.port, 10) || 3306,
+        user: decodeURIComponent(parsed.username || 'root'),
+        password: decodeURIComponent(parsed.password || ''),
+        database: parsed.pathname.replace(/^\//, '') || 'college_voting_db',
+        waitForConnections: true,
+        connectionLimit: 10,
+        queueLimit: 0,
+        connectTimeout: 4000,
+        ...(sslRequired ? { ssl: { rejectUnauthorized: false } } : {}),
+      };
+    } catch (e) {
+      logger.warn('Invalid DATABASE_URL format, falling back to DB_* vars:', e.message);
+    }
+  }
+
+  const host = process.env.DB_HOST || '127.0.0.1';
+  const isLocal = ['127.0.0.1', 'localhost'].includes(host);
+  return {
+    host,
+    port: parseInt(process.env.DB_PORT, 10) || 3306,
+    user: process.env.DB_USER || 'root',
+    password: process.env.DB_PASSWORD || '',
+    database: process.env.DB_NAME || 'college_voting_db',
+    waitForConnections: true,
+    connectionLimit: 10,
+    queueLimit: 0,
+    connectTimeout: 2500,
+    ...(!isLocal || process.env.DB_SSL === 'true' ? { ssl: { rejectUnauthorized: false } } : {}),
+  };
+};
+
+const ensureMysqlSchemaAndSeed = async (mysqlPool) => {
+  const statements = [
+    `CREATE TABLE IF NOT EXISTS departments (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      name VARCHAR(100) NOT NULL UNIQUE,
+      code VARCHAR(20) NOT NULL UNIQUE,
+      description TEXT,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+    `CREATE TABLE IF NOT EXISTS users (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      full_name VARCHAR(100) NOT NULL,
+      email VARCHAR(150) NOT NULL UNIQUE,
+      password_hash VARCHAR(255) NOT NULL,
+      role ENUM('ADMIN', 'VOTER', 'CANDIDATE') NOT NULL DEFAULT 'VOTER',
+      college_registration_number VARCHAR(50) UNIQUE,
+      department_id INT NULL,
+      course VARCHAR(100) NULL,
+      academic_year VARCHAR(20) NULL,
+      account_status ENUM('PENDING', 'APPROVED', 'REJECTED', 'SUSPENDED') NOT NULL DEFAULT 'PENDING',
+      avatar_url VARCHAR(255) NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+    `CREATE TABLE IF NOT EXISTS voter_applications (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      user_id INT NOT NULL,
+      application_status ENUM('PENDING', 'APPROVED', 'REJECTED', 'SUSPENDED') NOT NULL DEFAULT 'PENDING',
+      college_id_card_url VARCHAR(255) NULL,
+      student_id_number VARCHAR(50) NOT NULL,
+      id_proof_type VARCHAR(50) DEFAULT 'College Identity Card',
+      submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      reviewed_by INT NULL,
+      reviewed_at DATETIME NULL,
+      rejection_reason TEXT NULL,
+      remarks TEXT NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+    `CREATE TABLE IF NOT EXISTS elections (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      title VARCHAR(200) NOT NULL,
+      description TEXT,
+      election_type VARCHAR(100) NOT NULL,
+      academic_year VARCHAR(20) NOT NULL,
+      scope ENUM('COLLEGE_WIDE', 'DEPARTMENTAL') NOT NULL DEFAULT 'COLLEGE_WIDE',
+      department_id INT NULL,
+      start_at DATETIME NOT NULL,
+      end_at DATETIME NOT NULL,
+      application_deadline DATETIME NOT NULL,
+      status ENUM('DRAFT', 'UPCOMING', 'APPLICATION_OPEN', 'APPLICATION_CLOSED', 'ACTIVE', 'PAUSED', 'COMPLETED', 'CANCELLED') NOT NULL DEFAULT 'DRAFT',
+      eligibility_criteria TEXT,
+      max_winners INT NOT NULL DEFAULT 1,
+      is_results_published BOOLEAN NOT NULL DEFAULT FALSE,
+      results_published_at DATETIME NULL,
+      results_published_by INT NULL,
+      created_by INT NOT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+    `CREATE TABLE IF NOT EXISTS election_positions (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      election_id INT NOT NULL,
+      position_name VARCHAR(100) NOT NULL,
+      description TEXT,
+      winners_allowed INT NOT NULL DEFAULT 1,
+      tie_policy ENUM('COUNCIL_VOTE', 'RE_ELECTION', 'LOTTERY', 'ADMIN_DECISION') NOT NULL DEFAULT 'ADMIN_DECISION',
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+    `CREATE TABLE IF NOT EXISTS candidate_applications (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      user_id INT NOT NULL,
+      election_id INT NOT NULL,
+      position_id INT NOT NULL,
+      biography TEXT,
+      manifesto TEXT NOT NULL,
+      photo_path VARCHAR(255) NULL,
+      symbol_name VARCHAR(100) DEFAULT 'Torch',
+      symbol_icon VARCHAR(50) DEFAULT 'flame',
+      application_status ENUM('PENDING', 'APPROVED', 'REJECTED', 'WITHDRAWN') NOT NULL DEFAULT 'PENDING',
+      submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      reviewed_by INT NULL,
+      reviewed_at DATETIME NULL,
+      rejection_reason TEXT NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+    `CREATE TABLE IF NOT EXISTS voter_participations (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      election_id INT NOT NULL,
+      position_id INT NOT NULL,
+      user_id INT NOT NULL,
+      voted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+    `CREATE TABLE IF NOT EXISTS votes (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      election_id INT NOT NULL,
+      position_id INT NOT NULL,
+      candidate_application_id INT NOT NULL,
+      voter_token VARCHAR(64) NOT NULL,
+      cast_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+    `CREATE TABLE IF NOT EXISTS election_results (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      election_id INT NOT NULL,
+      position_id INT NOT NULL,
+      candidate_application_id INT NOT NULL,
+      vote_count INT NOT NULL DEFAULT 0,
+      vote_percentage DECIMAL(5,2) NOT NULL DEFAULT 0.00,
+      outcome ENUM('WON', 'LOST', 'TIED') NOT NULL,
+      published_at DATETIME NOT NULL,
+      published_by INT NOT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+    `CREATE TABLE IF NOT EXISTS notifications (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      user_id INT NOT NULL,
+      title VARCHAR(200) NOT NULL,
+      message TEXT NOT NULL,
+      notification_type VARCHAR(50) DEFAULT 'INFO',
+      read_at DATETIME NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+    `CREATE TABLE IF NOT EXISTS audit_logs (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      actor_user_id INT NULL,
+      action VARCHAR(100) NOT NULL,
+      entity_type VARCHAR(50) NULL,
+      entity_id INT NULL,
+      details TEXT,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+  ];
+
+  for (const ddl of statements) {
+    await mysqlPool.query(ddl);
+  }
+
+  const [existingUsers] = await mysqlPool.query('SELECT COUNT(*) as cnt FROM users');
+  if ((existingUsers[0]?.cnt || 0) === 0) {
+    const seed = getDefaultSeedData();
+    for (const d of seed.departments) {
+      await mysqlPool.query(
+        'INSERT INTO departments (id, name, code, description) VALUES (?, ?, ?, ?)',
+        [d.id, d.name, d.code, d.description]
+      );
+    }
+    for (const u of seed.users) {
+      await mysqlPool.query(
+        `INSERT INTO users (id, full_name, email, password_hash, role, college_registration_number, department_id, course, academic_year, account_status)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [u.id, u.full_name, u.email, u.password_hash, u.role, u.college_registration_number, u.department_id, u.course, u.academic_year, u.account_status]
+      );
+    }
+    for (const va of seed.voter_applications) {
+      await mysqlPool.query(
+        `INSERT INTO voter_applications (id, user_id, application_status, student_id_number, id_proof_type, remarks)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [va.id, va.user_id, va.application_status, va.student_id_number, va.id_proof_type, va.remarks]
+      );
+    }
+    for (const el of seed.elections) {
+      await mysqlPool.query(
+        `INSERT INTO elections (id, title, description, election_type, academic_year, scope, department_id, start_at, end_at, application_deadline, status, eligibility_criteria, max_winners, is_results_published, created_by)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [el.id, el.title, el.description, el.election_type, el.academic_year, el.scope, el.department_id, el.start_at.slice(0, 19).replace('T', ' '), el.end_at.slice(0, 19).replace('T', ' '), el.application_deadline.slice(0, 19).replace('T', ' '), el.status, el.eligibility_criteria, el.max_winners, el.is_results_published, el.created_by]
+      );
+    }
+    for (const pos of seed.election_positions) {
+      await mysqlPool.query(
+        `INSERT INTO election_positions (id, election_id, position_name, description, winners_allowed, tie_policy)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [pos.id, pos.election_id, pos.position_name, pos.description, pos.winners_allowed, pos.tie_policy]
+      );
+    }
+    for (const ca of seed.candidate_applications) {
+      await mysqlPool.query(
+        `INSERT INTO candidate_applications (id, user_id, election_id, position_id, biography, manifesto, symbol_name, symbol_icon, application_status)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [ca.id, ca.user_id, ca.election_id, ca.position_id, ca.biography, ca.manifesto, ca.symbol_name, ca.symbol_icon, ca.application_status]
+      );
+    }
+    for (const log of seed.audit_logs) {
+      await mysqlPool.query(
+        'INSERT INTO audit_logs (actor_user_id, action, entity_type, entity_id, details) VALUES (?, ?, ?, ?, ?)',
+        [log.actor_user_id, log.action, log.entity_type, log.entity_id, log.details]
+      );
+    }
+    logger.info('Seeded fresh MySQL database with default E-Voters schema and records.');
+  }
+};
+
 /**
  * Fallback connection object to mock MySQL transaction interface
  */
@@ -1072,43 +1324,198 @@ class FallbackConnection {
  * Initialize Database Connection
  */
 const initDatabase = async () => {
-  const dbConfig = {
-    host: process.env.DB_HOST || '127.0.0.1',
-    port: parseInt(process.env.DB_PORT, 10) || 3306,
-    user: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || '',
-    database: process.env.DB_NAME || 'college_voting_db',
-    waitForConnections: true,
-    connectionLimit: 10,
-    queueLimit: 0,
-  };
+  const dbConfig = parseMysqlConnectionConfig();
 
   try {
     logger.info(`Attempting MySQL connection to ${dbConfig.host}:${dbConfig.port}...`);
-    // Create pool with shorter connect timeout so we don't hang if MySQL isn't running
-    const testPool = mysql.createPool({
-      ...dbConfig,
-      connectTimeout: 2000,
-    });
+    const testPool = mysql.createPool(dbConfig);
 
     const conn = await testPool.getConnection();
     await conn.ping();
     conn.release();
 
+    await ensureMysqlSchemaAndSeed(testPool);
+
     pool = testPool;
     isUsingFallback = false;
+    activeDbMeta = {
+      engine: 'MySQL',
+      host: `${dbConfig.host}:${dbConfig.port}`,
+      database: dbConfig.database,
+      connected: true,
+      persistent: true,
+    };
     logger.info('Connected successfully to MySQL database engine.');
   } catch (err) {
-    logger.warn(`MySQL connection unavailable (${err.message}). Activating zero-config storage engine.`);
+    logger.warn(`MySQL connection unavailable (${err.message}). Activating zero-config JSON relational database.`);
     isUsingFallback = true;
     loadFileStore();
+    activeDbMeta = {
+      engine: 'JSON_RELATIONAL_STORE',
+      host: process.env.VERCEL ? 'Vercel Serverless (/tmp/data_store.json)' : 'Local File Store (database/data_store.json)',
+      database: 'college_voting_db',
+      connected: true,
+      persistent: !process.env.VERCEL,
+    };
   }
+};
+
+const ensureInitialized = async () => {
+  if (activeDbMeta.connected && (pool || fileStore)) return;
+  if (!initPromise) {
+    initPromise = initDatabase().catch((err) => {
+      initPromise = null;
+      throw err;
+    });
+  }
+  await initPromise;
+};
+
+const getDatabaseSnapshot = async () => {
+  await ensureInitialized();
+  const tables = {};
+
+  if (!isUsingFallback && pool) {
+    for (const table of ALL_TABLES) {
+      try {
+        const [rows] = await pool.query(`SELECT * FROM \`${table}\` ORDER BY id DESC LIMIT 200`);
+        tables[table] = rows.map((r) => {
+          if (table === 'users' && r.password_hash) {
+            const { password_hash, ...safe } = r;
+            return safe;
+          }
+          return r;
+        });
+      } catch (e) {
+        tables[table] = [];
+      }
+    }
+  } else {
+    if (!fileStore) loadFileStore();
+    for (const table of ALL_TABLES) {
+      const rows = Array.isArray(fileStore[table]) ? fileStore[table] : [];
+      tables[table] = rows.map((r) => {
+        if (table === 'users' && r.password_hash) {
+          const { password_hash, ...safe } = r;
+          return safe;
+        }
+        return r;
+      });
+    }
+  }
+
+  return {
+    meta: activeDbMeta,
+    tableNames: ALL_TABLES,
+    tables,
+  };
+};
+
+const getDatabaseStatus = async () => {
+  await ensureInitialized();
+  const snapshot = await getDatabaseSnapshot();
+  const tableCounts = {};
+  let totalRecords = 0;
+  for (const t of ALL_TABLES) {
+    const count = (snapshot.tables[t] || []).length;
+    tableCounts[t] = count;
+    totalRecords += count;
+  }
+  return {
+    ...activeDbMeta,
+    tablesCount: ALL_TABLES.length,
+    totalRecords,
+    tableCounts,
+    timestamp: new Date().toISOString(),
+  };
+};
+
+const insertDatabaseRecord = async (table, payload) => {
+  await ensureInitialized();
+  if (table === 'departments') {
+    const name = String(payload.name || '').trim();
+    const code = String(payload.code || '').trim().toUpperCase();
+    const description = String(payload.description || `${name} Department`).trim();
+    if (!name || !code) throw new Error('Department name and code are required.');
+    if (!isUsingFallback && pool) {
+      const [res] = await pool.query('INSERT INTO departments (name, code, description) VALUES (?, ?, ?)', [name, code, description]);
+      return { id: res.insertId, name, code, description };
+    }
+    const nextId = fileStore.departments.reduce((m, d) => Math.max(m, d.id || 0), 0) + 1;
+    const rec = { id: nextId, name, code, description };
+    fileStore.departments.push(rec);
+    saveFileStore();
+    return rec;
+  }
+
+  if (table === 'users') {
+    const full_name = String(payload.full_name || '').trim();
+    if (!full_name) throw new Error('Full Name is required.');
+    const role = ['ADMIN', 'VOTER', 'CANDIDATE'].includes(String(payload.role || 'VOTER').toUpperCase())
+      ? String(payload.role || 'VOTER').toUpperCase()
+      : 'VOTER';
+    const regNo = String(payload.college_registration_number || `2026DB${Date.now().toString().slice(-4)}`).toUpperCase();
+    const email = String(payload.email || `${full_name.toLowerCase().replace(/[^a-z0-9]+/g, '.')}.${Date.now().toString().slice(-3)}@college.edu`).toLowerCase();
+    const deptId = Number(payload.department_id) || 1;
+    const course = String(payload.course || 'B.Tech').trim();
+    const academic_year = String(payload.academic_year || '3rd Year').trim();
+    const account_status = String(payload.account_status || 'APPROVED').toUpperCase();
+    const passwordHash = await bcrypt.hash(payload.password || 'Password@123', 10);
+
+    const [res] = await query(
+      `INSERT INTO users (full_name, email, password_hash, role, college_registration_number, department_id, course, academic_year, account_status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [full_name, email, passwordHash, role, regNo, deptId, course, academic_year, account_status]
+    );
+
+    if (role === 'VOTER') {
+      await query(
+        `INSERT INTO voter_applications (user_id, application_status, student_id_number, id_proof_type, remarks)
+         VALUES (?, ?, ?, 'College Identity Card', 'Inserted via Database Explorer.')`,
+        [res.insertId, account_status, regNo]
+      );
+    }
+
+    return { id: res.insertId, full_name, email, role, college_registration_number: regNo, account_status };
+  }
+
+  throw new Error(`Direct insert not supported for table "${table}".`);
+};
+
+const deleteDatabaseRecord = async (table, id) => {
+  await ensureInitialized();
+  if (!ALL_TABLES.includes(table)) {
+    throw new Error('Invalid database table.');
+  }
+  const numId = Number(id);
+  if (table === 'users' && numId === 1) {
+    throw new Error('Primary Chief Election Officer account cannot be deleted.');
+  }
+  if (!isUsingFallback && pool) {
+    await pool.query(`DELETE FROM \`${table}\` WHERE id = ?`, [numId]);
+    return { deleted: true, table, id: numId };
+  }
+  if (!Array.isArray(fileStore[table])) return { deleted: false };
+  fileStore[table] = fileStore[table].filter((r) => Number(r.id) !== numId);
+  saveFileStore();
+  return { deleted: true, table, id: numId };
+};
+
+const resetDatabaseStore = async () => {
+  await ensureInitialized();
+  if (!isUsingFallback && pool) {
+    throw new Error('Reset is only supported in JSON Relational Store mode for data safety.');
+  }
+  fileStore = getDefaultSeedData();
+  saveFileStore();
+  return { reset: true, message: 'Database reset to clean seeded state.' };
 };
 
 /**
  * Universal query function
  */
 const query = async (sql, params = []) => {
+  await ensureInitialized();
   if (isUsingFallback || !pool) {
     return executeFallbackQuery(sql, params);
   }
@@ -1124,6 +1531,7 @@ const query = async (sql, params = []) => {
  * Universal execute function
  */
 const execute = async (sql, params = []) => {
+  await ensureInitialized();
   if (isUsingFallback || !pool) {
     return executeFallbackQuery(sql, params);
   }
@@ -1134,6 +1542,7 @@ const execute = async (sql, params = []) => {
  * Universal transaction connection getter
  */
 const getConnection = async () => {
+  await ensureInitialized();
   if (isUsingFallback || !pool) {
     return new FallbackConnection();
   }
@@ -1142,8 +1551,14 @@ const getConnection = async () => {
 
 module.exports = {
   initDatabase,
+  ensureInitialized,
   query,
   execute,
   getConnection,
   isFallback: () => isUsingFallback,
+  getDatabaseStatus,
+  getDatabaseSnapshot,
+  insertDatabaseRecord,
+  deleteDatabaseRecord,
+  resetDatabaseStore,
 };

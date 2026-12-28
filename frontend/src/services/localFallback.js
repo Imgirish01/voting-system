@@ -1,6 +1,17 @@
-// Client-side fallback database store for 100% uptime on static deployments (e.g. Vercel)
+// Client-side IndexedDB + Relational Store Engine for 100% uptime
+import { syncStoreToIndexedDb, hydrateStoreFromIndexedDb } from './indexedDb';
+
 const STORAGE_KEY = 'eci_election_system_db';
 const AUTH_KEY = 'eci_election_current_user';
+
+// Hydrate localStorage from IndexedDB in background if empty
+if (typeof window !== 'undefined' && !localStorage.getItem(STORAGE_KEY)) {
+  hydrateStoreFromIndexedDb().then((idbData) => {
+    if (idbData && idbData.users && idbData.users.length > 0 && !localStorage.getItem(STORAGE_KEY)) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...idbData, seed_version: 3 }));
+    }
+  });
+}
 
 const INITIAL_DATA = {
   seed_version: 3,
@@ -442,6 +453,7 @@ function getStore() {
 function saveStore(data) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    syncStoreToIndexedDb(data);
   } catch (e) {
     console.warn('Storage save failed:', e);
   }
@@ -1111,6 +1123,160 @@ export function handleFallbackRequest(config) {
       positions: store.election_positions,
       candidates: store.candidate_applications
     };
+  }
+
+  // 17. Database Explorer, Telemetry, CRUD & Backup
+  const DB_TABLES = [
+    'departments',
+    'users',
+    'voter_applications',
+    'elections',
+    'election_positions',
+    'candidate_applications',
+    'voter_participations',
+    'votes',
+    'notifications',
+    'audit_logs',
+  ];
+
+  const buildDbStatus = () => {
+    const tableCounts = {};
+    let totalRecords = 0;
+    DB_TABLES.forEach((t) => {
+      const cnt = Array.isArray(store[t]) ? store[t].length : 0;
+      tableCounts[t] = cnt;
+      totalRecords += cnt;
+    });
+    return {
+      engine: 'Browser IndexedDB (evoters_database) + Vercel Serverless Ready',
+      host: typeof window !== 'undefined' ? window.location.host : 'localhost',
+      database: 'college_voting_db',
+      connected: true,
+      persistent: true,
+      tablesCount: DB_TABLES.length,
+      totalRecords,
+      tableCounts,
+      timestamp: new Date().toISOString(),
+    };
+  };
+
+  if (url === '/health' || url === '/database/status') {
+    const dbStatus = buildDbStatus();
+    return {
+      success: true,
+      status: 'ONLINE',
+      service: 'E-Voters Portal',
+      database: dbStatus,
+      timestamp: new Date().toISOString(),
+    };
+  }
+
+  if (url === '/admin/database') {
+    const tables = {};
+    DB_TABLES.forEach((t) => {
+      tables[t] = Array.isArray(store[t]) ? store[t] : [];
+    });
+    return {
+      success: true,
+      status: buildDbStatus(),
+      tableNames: DB_TABLES,
+      tables,
+    };
+  }
+
+  if (url === '/admin/database/records' && method === 'post') {
+    const table = data.table;
+    const payload = data.data || {};
+    if (table === 'departments') {
+      const name = (payload.name || '').trim();
+      const code = (payload.code || '').trim().toUpperCase();
+      if (!name || !code) return { success: false, message: 'Department name and code are required.' };
+      const nextId = store.departments.reduce((m, d) => Math.max(m, d.id || 0), 0) + 1;
+      const rec = { id: nextId, name, code, description: payload.description || `${name} Department` };
+      store.departments.push(rec);
+      saveStore(store);
+      return { success: true, message: `Department "${name}" added to database.`, record: rec };
+    }
+    if (table === 'users') {
+      const fullName = (payload.full_name || '').trim();
+      if (!fullName) return { success: false, message: 'Full Name is required.' };
+      const role = ['ADMIN', 'VOTER', 'CANDIDATE'].includes((payload.role || 'VOTER').toUpperCase())
+        ? (payload.role || 'VOTER').toUpperCase()
+        : 'VOTER';
+      const nextId = store.users.reduce((m, u) => Math.max(m, u.id || 0), 0) + 1;
+      const regNo = (payload.college_registration_number || `2026DB${String(nextId).padStart(3, '0')}`).toUpperCase();
+      const email = (payload.email || `${fullName.toLowerCase().replace(/[^a-z0-9]+/g, '.')}.${nextId}@college.edu`).toLowerCase();
+      const newRec = {
+        id: nextId,
+        full_name: fullName,
+        email,
+        role,
+        college_registration_number: regNo,
+        department_id: Number(payload.department_id) || 1,
+        course: payload.course || 'B.Tech',
+        academic_year: payload.academic_year || '3rd Year',
+        account_status: (payload.account_status || 'APPROVED').toUpperCase(),
+        created_at: new Date().toISOString(),
+      };
+      store.users.push(newRec);
+      if (role === 'VOTER') {
+        store.voter_applications.push({
+          id: store.voter_applications.length + 1,
+          user_id: nextId,
+          application_status: newRec.account_status,
+          student_id_number: regNo,
+          id_proof_type: 'College Identity Card',
+          submitted_at: new Date().toISOString().replace('T', ' ').slice(0, 19),
+          reviewed_by: 1,
+          reviewed_at: new Date().toISOString().replace('T', ' ').slice(0, 19),
+          remarks: 'Inserted via Database Explorer.',
+        });
+      }
+      store.audit_logs.unshift({
+        id: Date.now(),
+        action: 'DB_RECORD_INSERTED',
+        details: `Inserted ${role} record "${fullName}" (${regNo}) into users table.`,
+        created_at: new Date().toISOString(),
+      });
+      saveStore(store);
+      return { success: true, message: `Record "${fullName}" saved to database.`, record: newRec };
+    }
+    return { success: false, message: `Insert not supported for table "${table}".` };
+  }
+
+  const dbDeleteMatch = url.match(/\/admin\/database\/records\/([a-z_]+)\/(\d+)/);
+  if (dbDeleteMatch && method === 'delete') {
+    const [, table, rawId] = dbDeleteMatch;
+    const id = Number(rawId);
+    if (table === 'users' && id === 1) {
+      return { success: false, message: 'Primary Chief Election Officer account cannot be deleted.' };
+    }
+    if (Array.isArray(store[table])) {
+      store[table] = store[table].filter((r) => Number(r.id) !== id);
+      saveStore(store);
+      return { success: true, message: `Record #${id} deleted from "${table}".` };
+    }
+    return { success: false, message: 'Table not found.' };
+  }
+
+  if (url === '/admin/database/export') {
+    const tables = {};
+    DB_TABLES.forEach((t) => {
+      tables[t] = Array.isArray(store[t]) ? store[t] : [];
+    });
+    return {
+      success: true,
+      exportedAt: new Date().toISOString(),
+      meta: buildDbStatus(),
+      tableNames: DB_TABLES,
+      tables,
+    };
+  }
+
+  if (url === '/admin/database/reset' && method === 'post') {
+    const fresh = JSON.parse(JSON.stringify(INITIAL_DATA));
+    saveStore(fresh);
+    return { success: true, message: 'Database reset to default seeded state.' };
   }
 
   // Default response

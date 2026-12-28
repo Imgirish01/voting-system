@@ -21,6 +21,7 @@ import {
   Check,
   X,
   Sparkles,
+  Database,
 } from 'lucide-react';
 
 const AdminDashboard = () => {
@@ -140,6 +141,13 @@ const AdminDashboard = () => {
             >
               <Users className="w-4 h-4 text-amber-400" />
               <span>Scrutinize Nominees ({stats?.pendingCandApps || 0})</span>
+            </Link>
+            <Link
+              to="/admin/database"
+              className="px-3.5 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-bold flex items-center space-x-1.5 shadow"
+            >
+              <Database className="w-4 h-4 text-amber-300" />
+              <span>Database Explorer</span>
             </Link>
           </div>
         </div>
